@@ -1,0 +1,22 @@
+# Secretos (los docs exigen que queden fuera del repo)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Config local de Claude Code
+.claude/settings.local.json
+
+# Dependencias / builds
+node_modules/
+.next/
+dist/
+build/
+.venv/
+__pycache__/
+
+# SO / editores
+.DS_Store
+.idea/
+.vscode/
