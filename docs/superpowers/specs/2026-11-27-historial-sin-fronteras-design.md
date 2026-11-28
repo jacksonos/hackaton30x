@@ -4,7 +4,7 @@
 - Track: Plata sin fronteras (belo). Brief: `docs/source/brief_oficial_plata_sin_fronteras.md`
 - Entrega: en 2 días (≈2026-11-29, confirmar fecha exacta). **Demo en vivo**; el jurado puede escanear el QR con su celular.
 - Recursos: GCP (deploy), Claude API (con crédito), Lovable y «sol ai plus» (opcionales, no evaluados en este diseño).
-- Estado: diseño para aprobación. Idea y enfoque B elegidos por Michel en sesión de brainstorming 2026-11-27; al aprobarse se registran como D-002/D-003 en `memory/DECISIONS.md` y se actualiza `memory/PROJECT.md`. Plazo: 2 días, 3 devs full stack (Python/.NET/JS), trabajo AI-first.
+- Estado: **aprobado 2026-11-27** (D-002, D-003). Documento congelado: los desvíos durante la implementación se registran en `memory/ARCHITECTURE.md`. Plazo: 2 días, 3 devs full stack (Python/.NET/JS), trabajo AI-first.
 
 ## 1. Intención y porqué
 
@@ -110,8 +110,8 @@ Catálogo mínimo:
 
 ### 6.2 IA (tres usos, todos con fallback)
 
-1. **Coach** (`/coach`): recibe solo los hechos calculados; devuelve explicación en lenguaje simple (registro rioplatense/neutro, sin jerga cripto) de qué fortalece el historial. Fallback: texto plantilla.
-2. **Selección en lenguaje natural** (`/seleccion`): recibe el texto de Rosa + catálogo de ids; devuelve salida estructurada `{incluir: [ids], excluir: [ids], explicacion}`. **Validación determinista**: ids deben existir en el catálogo; desconocidos se descartan. La UI muestra checkboxes pre-marcados para que Rosa confirme o ajuste. Fallback: checkboxes manuales (por defecto: todos los no sensibles).
+1. **Coach** (`/coach`): recibe solo los hechos calculados; devuelve explicación en lenguaje simple (español neutro, sin jerga cripto) de qué fortalece el historial. Fallback: texto plantilla.
+2. **Selección en lenguaje natural** (`/seleccion`): recibe el texto de Rosa + catálogo de ids; devuelve salida estructurada `{incluir: [ids], explicacion}` (lo no incluido queda excluido). **Validación determinista**: ids deben existir en el catálogo; desconocidos se descartan. La UI muestra checkboxes pre-marcados para que Rosa confirme o ajuste. Fallback: checkboxes manuales (por defecto: todos los no sensibles).
 3. **Vista previa explicada**: antes de emitir, explicación de «esto es exactamente lo que verá el prestamista». Puede reutilizar la llamada del coach o ser plantilla.
 
 **Regla dura:** la IA nunca escribe hechos ni texto que vaya dentro del token firmado. Lo que el prestamista ve se renderiza de forma determinista desde los hechos firmados.
@@ -120,7 +120,7 @@ Defensa básica de prompt injection: el texto libre de Rosa solo puede producir 
 
 ### 6.3 Constancia (JWS)
 
-- Algoritmo: EdDSA (Ed25519). Python: `PyJWT[crypto]` o `joserfc` (*a elección del builder*). Frontend: `jose`.
+- Algoritmo: EdDSA (Ed25519). Python: `PyJWT[crypto]`. Frontend: `jose`.
 - Payload:
   ```json
   {
@@ -136,7 +136,7 @@ Defensa básica de prompt injection: el texto libre de Rosa solo puede producir 
   ```
 - **Vinculación con el titular** (*decisión del diseñador*): `titular` va siempre en el token, no es opcional. El prestamista coteja nombre y documento con la persona presente, como con cualquier constancia en papel. Vinculación criptográfica (holder binding) queda fuera del MVP y se menciona como roadmap.
 - `exp` = 7 días. `kid` en header coincide con JWKS.
-- Clave privada: generada al iniciar si no existe, guardada en archivo **gitignored** (o env). Clave de demo, rotulada como tal.
+- Clave privada: env `SIGNING_KEY_PEM` (local: `.env` gitignored; Cloud Run: Secret Manager). El backend falla al arrancar si falta; nunca la genera solo. Clave de demo, rotulada como tal.
 - QR → `https://<frontend>/verificar#<jws>`. El token va en el fragmento (no viaja al servidor del frontend). Si el QR queda demasiado denso, el builder puede acortar etiquetas o usar ids cortos.
 
 ### 6.4 Vista del prestamista (`/verificar`)

@@ -6,10 +6,9 @@ Editar solo aquí; no duplicar reglas en otros archivos.
 ## Al iniciar cada sesión
 
 1. Leer `docs/source/brief_oficial_plata_sin_fronteras.md` (**brief oficial**: reto, alcance, entregable, rúbrica).
-2. Leer `memory/PROJECT.md` (estado actual) y `memory/DECISIONS.md` (decisiones aprobadas).
-3. Consultar el resto de `docs/source/` cuando haga falta contexto de negocio o de propuestas:
-   - `contexto_de_negocio_y_arquitectura_de_belo.md` — negocio, productos, MCP, rúbrica.
-   - `propuestas_y_exploracion_tecnica_plata_sin_fronteras.md` — propuestas, opciones de MVP, decisiones pendientes.
+2. Leer `memory/PROJECT.md` (estado actual), `memory/DECISIONS.md` (decisiones aprobadas) y `memory/ARCHITECTURE.md` (lo que existe hoy).
+3. Para implementar: diseño `docs/superpowers/specs/2026-11-27-historial-sin-fronteras-design.md` y plan `docs/superpowers/plans/2026-11-27-historial-sin-fronteras.md` (tu tarea, por número).
+4. Contexto de negocio solo si hace falta: `docs/source/contexto_de_negocio_y_arquitectura_de_belo.md`. La exploración de propuestas (`docs/source/propuestas_…`) es histórica: el MVP ya está decidido (D-002).
 
 ## Precedencia
 
@@ -22,7 +21,6 @@ Confirmadas por el brief oficial §04 (`OFFICIALLY_VERIFIED`), salvo las marcada
 
 - Solo datos **simulados o de servicios públicos**. Prohibido usar datos reales de usuarios.
 - Prohibido proponer soluciones que evadan controles regulatorios (KYC, AML, límites cambiarios, etc.).
-
 - Nada que dependa de agentes operando solos con la plata de la persona (eso es Banca agéntica): ningún agente/LLM transfiere, convierte, retira, asigna ni dispone de fondos.
 - El LLM no invoca herramientas MCP de escritura o ejecución financiera (transferencias, conversiones, congelar/descongelar tarjeta, gestión de activos).
 - Separar siempre: consultar · explicar/recomendar · simular · pedir acción al usuario · ejecutar. Lo último queda fuera.
@@ -53,15 +51,18 @@ No elevar una etiqueta (p. ej. `PROPOSAL` → `TEAM_DECISION`) sin evidencia. No
 |---|---|
 | Contexto fuente (inmutable, no editar) | `docs/source/` |
 | Estado actual, verificaciones, discrepancias | `memory/PROJECT.md` |
+| Arquitectura viva (as-built) y desvíos del diseño | `memory/ARCHITECTURE.md` |
+| Diseño aprobado y plan (no se reescriben; los desvíos van a ARCHITECTURE) | `docs/superpowers/` |
 | Decisiones del equipo (append-only, con fecha y autor) | `memory/DECISIONS.md` |
 | Tareas, bugs, preguntas abiertas | GitHub Issues |
 | Historial de cambios | `git log` |
 
-Crear `memory/ARCHITECTURE.md` (u otros) solo cuando exista una decisión que documentar, no antes.
+No crear otros archivos en `memory/` sin acordarlo: cada dato tiene un solo lugar.
 
 ## Git
 
 - Ramas `tipo/descripcion-corta` (p. ej. `feat/simulador-envio`). Nada de commits directos a `main`; todo por PR.
 - Conventional Commits en inglés: `feat(scope): add x`.
+- Si el PR cambia carpetas, servicios, endpoints o env vars, actualiza `memory/ARCHITECTURE.md` en el mismo PR.
 - `git add <ruta>` explícito; nunca `git add -A` / `git add .`.
 - Nunca commitear secretos, tokens, `belotag` personales ni datos reales de usuarios.
