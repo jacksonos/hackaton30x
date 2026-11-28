@@ -20,7 +20,7 @@
 - Intervalo puntual: `intervalo_dias ≤ mediana × 1,5`.
 - Modelo LLM por env `ANTHROPIC_MODEL`, default `claude-sonnet-5-5`; timeout 8 s; todo uso de IA con fallback determinista.
 - Secretos (clave de firma, API key) solo por env / Secret Manager; nunca en el repo.
-- Git: rama `feat/<tarea>` por tarea, PR a `main`, Conventional Commits en inglés, `git add <ruta>` explícito, sin atribución de IA. Mergear PR #2 y #3 antes de empezar.
+- Git: rama `feat/<tarea>` por tarea, PR a `main`, Conventional Commits en inglés, `git add <ruta>` explícito, sin atribución de IA. Si el PR cambia carpetas, servicios, endpoints o env vars, actualizar `memory/ARCHITECTURE.md`.
 - Copy de UI en español neutro, sin jerga cripto («Si es complejo, no es belo»).
 
 ## Review Focus
@@ -79,8 +79,8 @@ frontend/                # create-next-app (src/, App Router, Tailwind)
 ### Task 0: Contrato y esqueleto (todos, primera hora)
 
 **Files:**
-- Create: `backend/requirements.txt`, `backend/app/main.py`, `backend/app/modelos.py`, `frontend/` (create-next-app), `frontend/src/lib/tipos.ts`
-- Modify: `.gitignore` (agregar `backend/.keys/`, `.env.local`), `README.md` (sección «Correr local»)
+- Create: `backend/requirements.txt`, `backend/app/main.py`, `backend/app/modelos.py`, `backend/.env.example`, `frontend/` (create-next-app), `frontend/src/lib/tipos.ts`, `frontend/src/lib/formato.ts`, `frontend/src/lib/formato.test.ts`
+- Modify: `README.md` (sección «Correr local»), `memory/ARCHITECTURE.md` (estado de componentes → «esqueleto»)
 
 **Interfaces:**
 - Produces (Python, `modelos.py`):
@@ -102,14 +102,16 @@ frontend/                # create-next-app (src/, App Router, Tailwind)
   - `GET /.well-known/jwks.json` → `{keys: [JWK]}`
   - 404 para persona inexistente.
 - Produces (TS, `tipos.ts`): mismos tipos con los mismos nombres de campo; `Payload` = payload del token (spec §6.3).
+- Produces (TS, `formato.ts`): `formatearHecho(h: Hecho): string` — render determinista usado por Task 6 y Task 9 (ej. `"Envíos puntuales: 100%"`, `"Frecuencia de envío: cada ~15 días"`, `"Corredor: PE → VE"`, montos como `"USD 100"`).
 - Env backend: `SIGNING_KEY_PEM`, `ISSUER_URL`, `FRONTEND_ORIGIN`, `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `DB_PATH` (default `/tmp/constancias.db`).
 - Env frontend (build-time): `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_TRUSTED_ISSUERS` (coma-separado).
 
 - [ ] **Step 1:** `requirements.txt`: `fastapi`, `uvicorn[standard]`, `pydantic`, `PyJWT[crypto]`, `anthropic`, `pytest`, `httpx`.
 - [ ] **Step 2:** `main.py` con `GET /health → {"ok": true}` y CORS `allow_origins=[FRONTEND_ORIGIN]`. Run: `cd backend && uvicorn app.main:app --reload` → `curl localhost:8000/health` devuelve `{"ok":true}`.
 - [ ] **Step 3:** `npx create-next-app@15 frontend --ts --tailwind --app --src-dir --eslint --use-npm`; agregar `jose qrcode.react` y dev `vitest`. Script `"test": "vitest run"`. Run: `npm run build` OK.
-- [ ] **Step 4:** Escribir `modelos.py` y `tipos.ts` con las interfaces de arriba.
-- [ ] **Step 5: Commit** `chore: scaffold backend and frontend with api contract`
+- [ ] **Step 4:** Escribir `modelos.py`, `tipos.ts` y `backend/.env.example` (todas las env vars, sin valores secretos).
+- [ ] **Step 5:** Test `formato.test.ts`: `formatearHecho({id:"regularidad_pct",etiqueta:"Envíos puntuales",valor:100,sensible:false})` → `"Envíos puntuales: 100%"`; luego implementar `formato.ts`; `npm test` → PASS.
+- [ ] **Step 6: Commit** `chore: scaffold backend and frontend with api contract`
 
 ---
 
@@ -247,14 +249,13 @@ def test_api_emision_invalida_422(client):
 
 ### Task 5: Verificación y pre-aprobación en el frontend (Dev 2)
 
-**Files:** Create `frontend/src/lib/verificar.ts`, `frontend/src/lib/preaprobacion.ts`, `frontend/src/lib/formato.ts`, tests `*.test.ts`
+**Files:** Create `frontend/src/lib/verificar.ts`, `frontend/src/lib/preaprobacion.ts`, tests `*.test.ts`
 
 **Interfaces:**
 - Consumes: `Payload`, `Hecho` (tipos.ts); contrato HTTP de Task 0.
 - Produces:
   - `verificarConstancia(jws: string, emisoresConfiables: string[], fetchFn = fetch): Promise<ResultadoVerificacion>` donde `ResultadoVerificacion = { firma: "valida"|"invalida"|"emisor_no_confiable"|"malformada"; estado: "vigente"|"vencida"|"revocada"|"no_verificado"; payload?: Payload }`
   - `evaluarPreaprobacion(hechos: Hecho[]): { resultado: "preaprobado"|"no_preaprobado"|"faltan_datos"; montoSoles?: 1500; faltantes?: string[] }`
-  - `formatearHecho(h: Hecho): string` (ej. `"Envíos puntuales: 100%"`, `"Frecuencia de envío: cada ~15 días"`, `"Corredor: PE → VE"`).
 
 - [ ] **Step 1: Tests** (vitest; claves con `jose.generateKeyPair("EdDSA")`, `fetchFn` mock que sirve JWKS y estado)
 ```ts
@@ -298,7 +299,7 @@ it("pre-aprobación", () => {
 
 **Files:** Create `frontend/src/app/verificar/page.tsx`
 
-**Interfaces:** Consumes `verificarConstancia`, `evaluarPreaprobacion`, `formatearHecho`, `NEXT_PUBLIC_TRUSTED_ISSUERS`.
+**Interfaces:** Consumes `verificarConstancia`, `evaluarPreaprobacion` (Task 5), `formatearHecho` (Task 0), `NEXT_PUBLIC_TRUSTED_ISSUERS`.
 
 - [ ] **Step 1:** Client component: lee `window.location.hash.slice(1)`; muestra estado de carga; luego:
   - Verde «✓ Firma de belo válida · vigente» solo si `firma==="valida" && estado==="vigente"`.
@@ -362,7 +363,7 @@ def test_coach_fallback():
 - [ ] **Step 2:** Secretos: `gcloud secrets create signing-key-pem` (desde `generar_clave.py`) y `anthropic-api-key`.
 - [ ] **Step 3:** `gcloud run deploy backend --source backend --region <región> --allow-unauthenticated --min-instances 1 --max-instances 1 --set-secrets SIGNING_KEY_PEM=signing-key-pem:latest,ANTHROPIC_API_KEY=anthropic-api-key:latest --set-env-vars ISSUER_URL=<url-backend>,FRONTEND_ORIGIN=<url-frontend>`. Frontend: build con `NEXT_PUBLIC_API_URL` y `NEXT_PUBLIC_TRUSTED_ISSUERS=<url-backend>`, luego deploy.
 - [ ] **Step 4:** Verificar: `curl <url-backend>/health` → `{"ok":true}`; abrir `<url-frontend>` desde un celular con datos móviles.
-- [ ] **Step 5:** Documentar comandos exactos y URLs en `docs/DEPLOY.md`. **Commit** `build: add cloud run deployment`
+- [ ] **Step 5:** Documentar comandos exactos en `docs/DEPLOY.md` y URLs en `memory/ARCHITECTURE.md`. **Commit** `build: add cloud run deployment`
 
 **8b — redeploy completo (Día 2 AM):**
 - [ ] **Step 6:** Redeploy ambos; `curl <url-backend>/.well-known/jwks.json` devuelve una clave; emitir → escanear QR desde un celular ajeno → verde. Reiniciar revisión del backend y comprobar que un QR emitido antes sigue verificando (misma clave).
@@ -374,7 +375,7 @@ def test_coach_fallback():
 **Files:** Create `frontend/src/lib/api.ts`, `frontend/src/app/page.tsx`, `frontend/src/app/historial/page.tsx`, `frontend/src/app/compartir/page.tsx`; Modify `frontend/src/app/layout.tsx`
 
 **Interfaces:**
-- Consumes: contrato HTTP (Task 0), `formatearHecho` (Task 5).
+- Consumes: contrato HTTP y `formatearHecho` (Task 0).
 - Produces: `api.ts` con `listarPersonas()`, `obtenerHechos(id)`, `pedirCoach(id)`, `pedirSeleccion(id, texto)`, `emitir(personaId, ids)`, `revocar(jti)`, todas tipadas con `tipos.ts`.
 
 - [ ] **Step 1:** `layout.tsx`: banner fijo «Datos simulados para demo». Mobile-first (probar a 375 px).
@@ -391,4 +392,4 @@ def test_coach_fallback():
 - [ ] **Step 1:** Ejecutar el guion del spec §7 en producción (Cloud Run) dos veces seguidas, con un celular ajeno escaneando el QR.
 - [ ] **Step 2:** Con `ANTHROPIC_API_KEY` inválida en una revisión de prueba, confirmar que la demo completa funciona con fallbacks.
 - [ ] **Step 3:** Grabar video de respaldo del flujo completo.
-- [ ] **Step 4:** Actualizar `memory/PROJECT.md` (estado: listo para demo; URLs) y `README.md` (qué es, cómo correr, link a la demo). **Commit** `docs: add demo instructions and final state`
+- [ ] **Step 4:** Actualizar `memory/PROJECT.md` (estado: listo para demo), `memory/ARCHITECTURE.md` (estados finales, desvíos) y `README.md` (cómo correr, link a la demo). **Commit** `docs: add demo instructions and final state`
