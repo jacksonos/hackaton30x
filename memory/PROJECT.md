@@ -19,8 +19,11 @@ Brief oficial: `docs/source/brief_oficial_plata_sin_fronteras.md`. Contexto de n
 
 ## Fase actual
 
-**Diseño aprobado → plan de implementación.** MVP: **Historial sin fronteras** (D-002), stack FastAPI + Next.js en Cloud Run (D-003).
-Diseño: `docs/superpowers/specs/2026-11-27-historial-sin-fronteras-design.md`.
+**Implementación** (desde 2026-11-27). MVP: **Historial sin fronteras** (D-002), stack FastAPI + Next.js en Cloud Run (D-003).
+- Diseño: `docs/superpowers/specs/2026-11-27-historial-sin-fronteras-design.md`
+- Plan: `docs/superpowers/plans/2026-11-27-historial-sin-fronteras.md`
+- Trabajo: issues #4 (Task 0, en equipo) → #5 Dev 1 · #6 Dev 2 · #7 Dev 3 → #8 ensayo de demo.
+- Arquitectura viva: `memory/ARCHITECTURE.md`.
 
 Descartadas tras crítica e investigación (2026-11-27): Pacto de Ulises (contradice «seguridad sin fricción»), Ruta inteligente (obvia), Primer envío por voz (Félix Pago ya lo hace), Contra-guion, Rayos X de comisiones, Remesa explicada al receptor, Retiro justo.
 
@@ -39,8 +42,11 @@ Descartadas tras crítica e investigación (2026-11-27): Pacto de Ulises (contra
 
 ## Pendiente de verificación con organizadores
 
-- ¿Se puede usar belo MCP v1? El brief no lo menciona; solo habla de datos simulados o servicios públicos.
-- Fecha y formato de entrega de pitch/demo.
+- Fecha exacta de entrega (formato ya conocido: demo en vivo).
+
+## Resuelto
+
+- belo MCP v1: no se usa en el MVP (D-002); el brief no lo menciona y solo admite datos simulados o servicios públicos.
 
 ## Discrepancias
 
