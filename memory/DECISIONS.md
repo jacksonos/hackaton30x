@@ -20,3 +20,16 @@ Formato:
 - Decidido por: equipo (registrado en `docs/source/`)
 - Decisión: participar en el track **Plata sin fronteras**; no se reconsidera Banca Agéntica.
 - Motivo: ver `docs/source/contexto_de_negocio_y_arquitectura_de_belo.md` §0 y §6.1.
+
+## D-002 — MVP: Historial sin fronteras
+- Fecha: 2026-11-27
+- Decidido por: Michel (sesión de brainstorming con investigación; ratificar con el equipo)
+- Decisión: construir «Historial sin fronteras»: constancia verificable, firmada por belo y controlada por la persona, con hechos de su historial de remesas, para presentar a un prestamista externo. No es un score.
+- Motivo: mejor equilibrio impacto/innovación frente a la rúbrica; idea «Finanzas para quien no tiene banco» del brief; Ruta inteligente descartada por obvia, Pacto de Ulises por contradecir «seguridad sin fricción». Diseño: `docs/superpowers/specs/2026-11-27-historial-sin-fronteras-design.md`.
+- Reemplaza: propuestas en exploración de `memory/PROJECT.md`.
+
+## D-003 — Stack y deploy
+- Fecha: 2026-11-27
+- Decidido por: Michel (ratificar con el equipo)
+- Decisión: backend FastAPI (Python 3.12) + frontend Next.js; constancia JWS Ed25519; Claude API para la IA; deploy en GCP Cloud Run. Demo en vivo.
+- Motivo: separa trabajo backend/frontend entre 3 devs; firma real verificable de punta a punta en 2 días.

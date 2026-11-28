@@ -19,20 +19,17 @@ Brief oficial: `docs/source/brief_oficial_plata_sin_fronteras.md`. Contexto de n
 
 ## Fase actual
 
-**Exploración.** No hay MVP elegido ni stack decidido. No crear tareas de implementación hasta resolver las decisiones pendientes (issue #1).
+**Diseño aprobado → plan de implementación.** MVP: **Historial sin fronteras** (D-002), stack FastAPI + Next.js en Cloud Run (D-003).
+Diseño: `docs/superpowers/specs/2026-11-27-historial-sin-fronteras-design.md`.
 
-Propuesta en discusión (`PROPOSAL`, brainstorming 2026-11-27):
-- **Primer envío para quien nunca tuvo banco** (encaja con «Tu primera vez»): onboarding por voz, costo/tiempo explicados vs. canal informal, y «Pacto de Ulises» como capa de seguridad (reglas de protección que la persona define en calma; un motor determinista aplica esperas/avisos).
-  - Tensión abierta: el brief pide «seguridad **sin fricción**»; el pacto agrega fricción (esperas). Resolver antes de elegir.
-- Alternativa: «Retiro justo» (anti-pasamanos: retirar a moneda local solo lo necesario para obligaciones).
-- Descartadas tras crítica: Contra-guion, Rayos X de comisiones, Remesa explicada al receptor.
+Descartadas tras crítica e investigación (2026-11-27): Pacto de Ulises (contradice «seguridad sin fricción»), Ruta inteligente (obvia), Primer envío por voz (Félix Pago ya lo hace), Contra-guion, Rayos X de comisiones, Remesa explicada al receptor, Retiro justo.
 
 ## Fechas
 
 | Fecha | Qué | Estado |
 |---|---|---|
 | 2026-12-01 (mar) | Cierre reto extra «Construye en Público» (posts al WhatsApp oficial) | `SOURCE`, confirmar |
-| ? | Entrega de pitch/demo/repo | `UNKNOWN` |
+| ≈2026-11-29 | Entrega de pitch/demo/repo (demo en vivo) | confirmar fecha exacta |
 
 ## Verificado con el brief oficial
 
@@ -43,7 +40,6 @@ Propuesta en discusión (`PROPOSAL`, brainstorming 2026-11-27):
 ## Pendiente de verificación con organizadores
 
 - ¿Se puede usar belo MCP v1? El brief no lo menciona; solo habla de datos simulados o servicios públicos.
-- ¿Una espera/bloqueo definido por la propia persona cuenta como «agente operando la plata»? (relevante para Pacto de Ulises).
 - Fecha y formato de entrega de pitch/demo.
 
 ## Discrepancias
