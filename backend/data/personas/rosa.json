@@ -1,0 +1,295 @@
+{
+  "id": "rosa",
+  "nombre": "Rosa M. (ficticia)",
+  "documento": "PPT ***4821 (ficticio)",
+  "pais_residencia": "PE",
+  "transacciones": [
+    {
+      "fecha": "2025-09-20",
+      "tipo": "ingreso",
+      "monto_usd": 357.0,
+      "saldo_usd": 357.0,
+      "destino_pais": null
+    },
+    {
+      "fecha": "2025-09-20",
+      "tipo": "envio",
+      "monto_usd": 104.0,
+      "saldo_usd": 253.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2025-10-04",
+      "tipo": "envio",
+      "monto_usd": 99.0,
+      "saldo_usd": 154.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2025-10-18",
+      "tipo": "envio",
+      "monto_usd": 95.0,
+      "saldo_usd": 59.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2025-10-20",
+      "tipo": "ingreso",
+      "monto_usd": 312.0,
+      "saldo_usd": 371.0,
+      "destino_pais": null
+    },
+    {
+      "fecha": "2025-11-04",
+      "tipo": "envio",
+      "monto_usd": 102.0,
+      "saldo_usd": 269.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2025-11-20",
+      "tipo": "ingreso",
+      "monto_usd": 440.0,
+      "saldo_usd": 709.0,
+      "destino_pais": null
+    },
+    {
+      "fecha": "2025-11-21",
+      "tipo": "envio",
+      "monto_usd": 103.0,
+      "saldo_usd": 606.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2025-12-04",
+      "tipo": "envio",
+      "monto_usd": 96.0,
+      "saldo_usd": 510.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2025-12-20",
+      "tipo": "ingreso",
+      "monto_usd": 425.0,
+      "saldo_usd": 935.0,
+      "destino_pais": null
+    },
+    {
+      "fecha": "2025-12-21",
+      "tipo": "envio",
+      "monto_usd": 101.0,
+      "saldo_usd": 834.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-01-04",
+      "tipo": "envio",
+      "monto_usd": 96.0,
+      "saldo_usd": 738.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-01-20",
+      "tipo": "ingreso",
+      "monto_usd": 414.0,
+      "saldo_usd": 1152.0,
+      "destino_pais": null
+    },
+    {
+      "fecha": "2026-01-21",
+      "tipo": "envio",
+      "monto_usd": 103.0,
+      "saldo_usd": 1049.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-02-06",
+      "tipo": "envio",
+      "monto_usd": 99.0,
+      "saldo_usd": 950.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-02-20",
+      "tipo": "ingreso",
+      "monto_usd": 371.0,
+      "saldo_usd": 1321.0,
+      "destino_pais": null
+    },
+    {
+      "fecha": "2026-02-20",
+      "tipo": "envio",
+      "monto_usd": 105.0,
+      "saldo_usd": 1216.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-03-08",
+      "tipo": "envio",
+      "monto_usd": 104.0,
+      "saldo_usd": 1112.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-03-25",
+      "tipo": "envio",
+      "monto_usd": 100.0,
+      "saldo_usd": 1012.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-04-09",
+      "tipo": "envio",
+      "monto_usd": 104.0,
+      "saldo_usd": 908.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-04-20",
+      "tipo": "ingreso",
+      "monto_usd": 352.0,
+      "saldo_usd": 1260.0,
+      "destino_pais": null
+    },
+    {
+      "fecha": "2026-04-22",
+      "tipo": "envio",
+      "monto_usd": 98.0,
+      "saldo_usd": 1162.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-05-06",
+      "tipo": "envio",
+      "monto_usd": 96.0,
+      "saldo_usd": 1066.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-05-20",
+      "tipo": "ingreso",
+      "monto_usd": 579.0,
+      "saldo_usd": 1645.0,
+      "destino_pais": null
+    },
+    {
+      "fecha": "2026-05-22",
+      "tipo": "envio",
+      "monto_usd": 95.0,
+      "saldo_usd": 1550.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-06-06",
+      "tipo": "envio",
+      "monto_usd": 105.0,
+      "saldo_usd": 1445.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-06-20",
+      "tipo": "ingreso",
+      "monto_usd": 344.0,
+      "saldo_usd": 1789.0,
+      "destino_pais": null
+    },
+    {
+      "fecha": "2026-06-21",
+      "tipo": "envio",
+      "monto_usd": 98.0,
+      "saldo_usd": 1691.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-07-05",
+      "tipo": "envio",
+      "monto_usd": 99.0,
+      "saldo_usd": 1592.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-07-19",
+      "tipo": "envio",
+      "monto_usd": 96.0,
+      "saldo_usd": 1496.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-07-20",
+      "tipo": "ingreso",
+      "monto_usd": 516.0,
+      "saldo_usd": 2012.0,
+      "destino_pais": null
+    },
+    {
+      "fecha": "2026-08-03",
+      "tipo": "envio",
+      "monto_usd": 98.0,
+      "saldo_usd": 1914.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-08-16",
+      "tipo": "envio",
+      "monto_usd": 96.0,
+      "saldo_usd": 1818.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-08-20",
+      "tipo": "ingreso",
+      "monto_usd": 316.0,
+      "saldo_usd": 2134.0,
+      "destino_pais": null
+    },
+    {
+      "fecha": "2026-08-29",
+      "tipo": "envio",
+      "monto_usd": 101.0,
+      "saldo_usd": 2033.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-09-14",
+      "tipo": "envio",
+      "monto_usd": 99.0,
+      "saldo_usd": 1934.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-09-20",
+      "tipo": "ingreso",
+      "monto_usd": 315.0,
+      "saldo_usd": 2249.0,
+      "destino_pais": null
+    },
+    {
+      "fecha": "2026-09-27",
+      "tipo": "envio",
+      "monto_usd": 102.0,
+      "saldo_usd": 2147.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-10-12",
+      "tipo": "envio",
+      "monto_usd": 105.0,
+      "saldo_usd": 2042.0,
+      "destino_pais": "VE"
+    },
+    {
+      "fecha": "2026-10-20",
+      "tipo": "ingreso",
+      "monto_usd": 347.0,
+      "saldo_usd": 2389.0,
+      "destino_pais": null
+    },
+    {
+      "fecha": "2026-10-27",
+      "tipo": "envio",
+      "monto_usd": 100.0,
+      "saldo_usd": 2289.0,
+      "destino_pais": "VE"
+    }
+  ]
+}
