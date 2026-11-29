@@ -1,110 +1,81 @@
-<p align="center">
-  <img src="docs/img/banner.svg" alt="Historial sin fronteras" width="100%">
+# Historial sin fronteras
+
+Una persona migrante sin historial bancario convierte su historial de remesas en una constancia verificable, firmada y controlada por ella, para pedir un microcrédito a un prestamista externo. Proyecto del track *Plata sin fronteras* de la hackatón de belo. Todos los datos son simulados.
+
+Python 3.12 · FastAPI · Next.js 15 · TypeScript · Firma Ed25519 (JWS) · Cloud Run
+
+<p>
+  <img src="docs/img/01-intro.jpg" alt="Introducción a la función" width="23%">
+  <img src="docs/img/02-historial.jpg" alt="Historial de envíos de Rosa" width="23%">
+  <img src="docs/img/04-constancias.jpg" alt="Constancias emitidas y verificaciones" width="23%">
+  <img src="docs/img/03-verificar.jpg" alt="Vista del prestamista con la firma verificada" width="23%">
 </p>
 
-<p align="center">
-  <b>Una persona migrante sin historial bancario convierte su historial de remesas en una constancia verificable, firmada y controlada por ella, para pedir un microcrédito.</b>
-</p>
+De izquierda a derecha: introducción, historial, constancias emitidas y la vista del prestamista, que verifica la firma en su propio navegador.
 
-<p align="center">
-  <a href="#-cómo-funciona">Cómo funciona</a> ·
-  <a href="#-pruébalo-en-3-minutos">Pruébalo</a> ·
-  <a href="#-arquitectura">Arquitectura</a> ·
-  <a href="#-api">API</a> ·
-  <a href="#-deploy">Deploy</a> ·
-  <a href="#-para-el-equipo">Equipo</a>
-</p>
+## El problema
 
-<p align="center">
-  <img alt="Hackatón belo" src="https://img.shields.io/badge/Hackat%C3%B3n-belo-6C5CE7?style=flat-square">
-  <img alt="Track" src="https://img.shields.io/badge/track-Plata%20sin%20fronteras-4ADE9A?style=flat-square&labelColor=1f2937">
-  <img alt="Datos simulados" src="https://img.shields.io/badge/datos-100%25%20simulados-F5C518?style=flat-square&labelColor=1f2937">
-  <img alt="Python" src="https://img.shields.io/badge/Python-3.12-3776AB?style=flat-square&logo=python&logoColor=white">
-  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-009688?style=flat-square&logo=fastapi&logoColor=white">
-  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs&logoColor=white">
-  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-3178C6?style=flat-square&logo=typescript&logoColor=white">
-  <img alt="Ed25519" src="https://img.shields.io/badge/firma-Ed25519%20(JWS)-0EA5E9?style=flat-square&labelColor=1f2937">
-  <img alt="Tests" src="https://img.shields.io/badge/tests-48%20pytest%20%C2%B7%2017%20vitest-22C55E?style=flat-square&labelColor=1f2937">
-</p>
+Quien lleva años enviando plata a su familia, cobrando y ahorrando en belo no existe para un banco del país donde vive. Sin historial local no hay crédito, y esa historia financiera no sirve fuera de la app.
 
-<br>
+## Qué hace
 
-<p align="center">
-  <img src="docs/img/01-intro.jpg" alt="Introducción" width="19%">
-  <img src="docs/img/02-historial.jpg" alt="Mi historial" width="19%">
-  <img src="docs/img/04-constancias.jpg" alt="Mis constancias" width="19%">
-  <img src="docs/img/03-verificar.jpg" alt="Vista del prestamista" width="19%">
-</p>
+Convierte esa actividad en una constancia de hechos, firmada por belo y controlada por la persona.
 
-<p align="center"><sub>La app de la persona (intro, historial, constancias) y la vista del prestamista, que verifica la firma en su propio navegador.</sub></p>
+- Elige qué se muestra: por ejemplo, que paga puntual sin revelar los montos.
+- El prestamista comprueba la firma por su cuenta; cualquier cambio en un dato la invalida.
+- Cada constancia vence a los 7 días.
+- La persona puede revocarla en cualquier momento y el prestamista lo ve al reverificar.
+- La persona ve quién verificó su constancia y cuándo.
 
----
+No es un score. La constancia contiene solo hechos calculados de forma determinista, y la decisión de prestar es del prestamista.
 
-## 💡 El problema
-
-Una persona migrante puede llevar años mandando plata a su familia, cobrando y ahorrando… y aun así, **para un banco del país donde vive no existe**: sin historial local no hay crédito. Hoy esa historia financiera no le sirve de nada fuera de la app.
-
-## ✨ La idea
-
-**Historial sin fronteras** convierte esa actividad en una **constancia de hechos**, firmada por belo y controlada por la persona:
-
-| | |
-|---|---|
-| 🙈 **Tú decides qué se ve** | Compartes solo los datos que eliges: por ejemplo, que pagas puntual, **sin los montos**. |
-| ✍️ **Firmada por belo** | El prestamista comprueba la firma por su cuenta; si alguien cambió un solo dato, se detecta. |
-| ⏳ **Con vencimiento** | Cada constancia dura 7 días. |
-| ↩️ **Revocable** | La anulas con un toque y el prestamista lo ve al reverificar. |
-| 👀 **Transparente** | Ves quién verificó tu constancia y cuándo. |
-
-> **No es un score.** La constancia solo contiene hechos calculados de forma determinista. La decisión de prestar es del prestamista.
-
-## 🎬 Cómo funciona
+## Flujo
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor R as Rosa (persona)
+    actor R as Rosa
     participant B as Backend belo
     participant IA as IA (opcional)
     actor P as Prestamista
 
     R->>B: Pide su historial
-    B-->>R: Hechos calculados (14 meses, 28 envíos, 100% puntual…)
-    R->>B: «Quiero mostrar que pago puntual, pero no cuánto mando»
-    B->>IA: Texto + catálogo de ids (sin valores)
+    B-->>R: Hechos calculados
+    R->>B: "Quiero mostrar que pago puntual, pero no cuánto mando"
+    B->>IA: Texto y catálogo de ids, sin valores
     IA-->>B: Ids propuestos
-    B-->>R: Selección validada, editable
+    B-->>R: Selección validada y editable
     R->>B: Emitir constancia
-    B-->>R: JWS firmado (Ed25519) → QR
+    B-->>R: JWS firmado y QR
     R-->>P: Muestra el QR
     P->>B: Descarga la clave pública (JWKS)
     Note over P: Verifica la firma en su navegador
-    P->>B: ¿Sigue vigente?
-    B-->>P: vigente · vencida · revocada
+    P->>B: Consulta el estado
+    B-->>P: vigente, vencida o revocada
 ```
 
-**Un caso de prueba:** Rosa, venezolana en Lima, lleva 14 meses usando belo. Envía ~USD 100 cada 15 días a su madre en Caracas. El prestamista de demostración (*Cooperativa Andina*, ficticia) aplica una regla simple y rotulada como simulación: **≥ 12 meses y ≥ 90% de envíos puntuales → pre-aprobado hasta S/ 1.500**.
+Caso de prueba: Rosa, venezolana en Lima, lleva 14 meses en belo y envía unos USD 100 cada 15 días a su madre en Caracas. El prestamista de demostración (Cooperativa Andina, ficticia) aplica una regla rotulada como simulación: 12 meses o más y 90% o más de envíos puntuales da pre-aprobación hasta S/ 1.500.
 
-## 🔐 Qué la hace confiable
+## Garantías
 
-- **Firma real de punta a punta.** JWS con EdDSA (Ed25519). El backend firma; el navegador del prestamista verifica con `jose`. No hay que confiar en el servidor de la app.
-- **Divulgación selectiva.** belo firma *solo* los hechos elegidos: lo que no se elige nunca entra al token.
-- **Emisores de confianza.** El verificador solo acepta emisores de su lista; nadie puede firmar con su propia clave y publicar su propio JWKS.
-- **Sin falsa tranquilidad.** Si no se puede consultar la revocación, se muestra amarillo («estado no verificado»), nunca el verde completo.
-- **El token viaja en el fragmento de la URL** (`/verificar#…`): no llega al servidor del frontend.
-- **La IA nunca escribe lo firmado.** Solo propone ids de un catálogo cerrado, que se validan de forma determinista. Con prompt injection, lo peor que puede pasar es una selección distinta, nunca un hecho inventado.
-- **Sin IA también funciona.** Sin clave de proveedor, o si falla, hay respaldo determinista.
+- La firma es JWS con EdDSA (Ed25519). El backend firma y el navegador del prestamista verifica con `jose`, sin depender del servidor de la app.
+- Solo se firman los hechos elegidos. Lo que no se elige no entra al token.
+- El verificador acepta únicamente emisores de su lista de confianza, para que nadie firme con su propia clave y publique su propio JWKS.
+- Si no se puede consultar la revocación, se muestra «estado no verificado» en amarillo, nunca el verde completo.
+- El token viaja en el fragmento de la URL (`/verificar#...`), así que no llega al servidor del frontend.
+- La IA solo propone ids de un catálogo cerrado, que se validan de forma determinista. Una inyección de prompt puede cambiar la selección, no inventar un hecho.
+- Sin clave de IA, o si el proveedor falla, hay un respaldo determinista.
 
-## 🚀 Pruébalo en 3 minutos
+## Correr en local
 
-**Requisitos:** Python 3.12 y Node 22.
+Requisitos: Python 3.12 y Node 22.
 
 ```bash
 git clone https://github.com/jacksonos/hackaton30x.git
 cd hackaton30x
 ```
 
-**1. Backend** → <http://localhost:8000> (docs interactivas en `/docs`)
+Backend, en <http://localhost:8000> (documentación interactiva en `/docs`):
 
 ```bash
 cd backend
@@ -113,7 +84,7 @@ export SIGNING_KEY_PEM="$(.venv/bin/python scripts/generar_clave.py)"   # clave 
 .venv/bin/uvicorn app.main:app --reload
 ```
 
-**2. Frontend** → <http://localhost:3000>
+Frontend, en <http://localhost:3000>:
 
 ```bash
 cd frontend
@@ -121,50 +92,50 @@ npm install
 npm run dev
 ```
 
-Abre <http://localhost:3000>, entra a «Mi historial», elige qué compartir y emite la constancia. Escanea el QR (o abre el enlace) para ver la vista del prestamista.
+Abre la app, entra a «Mi historial», elige qué compartir y emite la constancia. Abre el enlace del QR para ver la vista del prestamista.
 
-> 💡 No hace falta ninguna clave de IA para probarlo. Si quieres IA real, exporta **una** de estas variables antes de arrancar el backend (se usa la primera presente; ver `backend/.env.example`): `ANTHROPIC_API_KEY` › `GROQ_API_KEY` › `OPENROUTER_API_KEY`.
+No hace falta ninguna clave de IA para probarlo. Para usar IA real, exporta una de estas variables antes de arrancar el backend (se usa la primera presente): `ANTHROPIC_API_KEY`, `GROQ_API_KEY` u `OPENROUTER_API_KEY`. Hay un ejemplo en `backend/.env.example`.
 
-**Tests**
+Pruebas:
 
 ```bash
-cd backend  && .venv/bin/pytest                  # 48 pruebas
+cd backend && .venv/bin/pytest                    # 48 pruebas
 cd frontend && npm test && npm run lint && npm run build
 ```
 
-## 🧱 Arquitectura
+## Arquitectura
 
 ```mermaid
 flowchart LR
-    subgraph FE["Frontend · Next.js 15"]
-      A["App de la persona<br/>/ · /historial · /compartir · /constancias"]
+    subgraph FE["Frontend (Next.js)"]
+      A["App de la persona<br/>/ /historial /compartir /constancias"]
       V["Vista del prestamista<br/>/verificar#jws"]
     end
-    subgraph BE["Backend · FastAPI"]
-      H["Motor de hechos<br/>(determinista)"]
-      S["Firma + JWKS<br/>+ revocación"]
+    subgraph BE["Backend (FastAPI)"]
+      H["Motor de hechos"]
+      S["Firma, JWKS y revocación"]
       I["IA con respaldo"]
-      D[("SQLite<br/>constancias")]
+      D[("SQLite")]
     end
-    LLM["Anthropic · Groq · OpenRouter"]
-    A -->|REST| H
-    A -->|REST| S
-    A -->|REST| I
-    I -.->|opcional| LLM
+    LLM["Anthropic, Groq u OpenRouter"]
+    A --> H
+    A --> S
+    A --> I
+    I -.-> LLM
     S --- D
-    V -->|JWKS + estado| S
+    V -->|JWKS y estado| S
 ```
 
 | Pieza | Tecnología |
 |---|---|
-| Backend | FastAPI · Python 3.12 · PyJWT (EdDSA) · SQLite · httpx |
-| Frontend | Next.js 15 · React 19 · TypeScript · Tailwind 4 · `jose` · `qrcode.react` |
+| Backend | FastAPI, Python 3.12, PyJWT (EdDSA), SQLite, httpx |
+| Frontend | Next.js 15, React 19, TypeScript, Tailwind 4, `jose`, `qrcode.react` |
 | IA | Anthropic, Groq u OpenRouter, con respaldo determinista |
-| Pruebas | pytest (48) · vitest (17) |
-| Deploy | Docker · Google Cloud Run |
+| Pruebas | pytest (48) y vitest (17) |
+| Deploy | Docker y Google Cloud Run |
 
 <details>
-<summary><b>📁 Estructura del repositorio</b></summary>
+<summary>Estructura del repositorio</summary>
 
 ```
 backend/
@@ -181,81 +152,75 @@ backend/
 frontend/
   src/app/            páginas: /, /intro, /historial, /compartir, /constancias, /verificar
   src/components/     piezas visuales estilo belo y constancia como documento (PDF)
-  src/lib/            verificar, preaprobacion, formato, api, tipos (lógica pura, con tests)
+  src/lib/            verificar, preaprobacion, formato, api, tipos
 docs/
   DEPLOY.md           despliegue en Cloud Run
-  source/             brief oficial y contexto — no editar
+  source/             brief oficial y contexto (no editar)
   superpowers/        diseño aprobado y plan de implementación
 memory/               estado, decisiones y arquitectura viva del equipo
 ```
 
 </details>
 
-## 📡 API
+## API
 
-Documentación interactiva en `/docs` (Swagger de FastAPI) con el backend corriendo.
+Documentación interactiva en `/docs` con el backend corriendo.
 
-| Método | Ruta | Qué hace |
+| Método | Ruta | Descripción |
 |---|---|---|
-| `GET` | `/personas` · `/personas/{id}/hechos` | Personas y hechos calculados |
-| `GET` | `/personas/{id}/actividad` | Envíos por mes |
-| `POST` | `/personas/{id}/coach` | Explica qué fortalece el historial |
-| `POST` | `/personas/{id}/seleccion` | Texto libre → ids de hechos (validados) |
-| `POST` | `/personas/{id}/privacidad` | Qué revelaría una selección |
-| `POST` | `/constancias` | Emite la constancia firmada |
-| `GET` | `/personas/{id}/constancias` | Constancias emitidas, con verificaciones |
-| `GET` | `/constancias/{jti}/estado` | `vigente` · `vencida` · `revocada` |
-| `POST` | `/constancias/{jti}/revocar` | Revoca la constancia |
-| `GET` | `/.well-known/jwks.json` | Clave pública de verificación |
+| GET | `/personas`, `/personas/{id}/hechos` | Personas y hechos calculados |
+| GET | `/personas/{id}/actividad` | Envíos por mes |
+| POST | `/personas/{id}/coach` | Explica qué fortalece el historial |
+| POST | `/personas/{id}/seleccion` | Texto libre a ids de hechos validados |
+| POST | `/personas/{id}/privacidad` | Qué revelaría una selección |
+| POST | `/constancias` | Emite la constancia firmada |
+| GET | `/personas/{id}/constancias` | Constancias emitidas, con verificaciones |
+| GET | `/constancias/{jti}/estado` | `vigente`, `vencida` o `revocada` |
+| POST | `/constancias/{jti}/revocar` | Revoca la constancia |
+| GET | `/.well-known/jwks.json` | Clave pública de verificación |
 
 <details>
-<summary><b>⚙️ Variables de entorno</b></summary>
+<summary>Variables de entorno</summary>
 
-| Servicio | Variable | Para qué |
+| Servicio | Variable | Uso |
 |---|---|---|
-| backend | `SIGNING_KEY_PEM` | Clave privada Ed25519 (obligatoria; el backend no arranca sin ella) |
-| backend | `ANTHROPIC_API_KEY` · `GROQ_API_KEY` · `OPENROUTER_API_KEY` | IA (opcional; se usa la primera presente) |
-| backend | `ISSUER_URL` · `FRONTEND_ORIGIN` · `DB_PATH` | Emisor, CORS y base SQLite |
-| backend | `ANTHROPIC_MODEL` · `GROQ_MODEL` · `OPENROUTER_MODEL` | Modelo por proveedor |
-| frontend | `NEXT_PUBLIC_API_URL` · `NEXT_PUBLIC_TRUSTED_ISSUERS` | URL del backend y emisores de confianza |
+| backend | `SIGNING_KEY_PEM` | Clave privada Ed25519. Obligatoria: sin ella el backend no arranca |
+| backend | `ANTHROPIC_API_KEY`, `GROQ_API_KEY`, `OPENROUTER_API_KEY` | IA, opcional; se usa la primera presente |
+| backend | `ISSUER_URL`, `FRONTEND_ORIGIN`, `DB_PATH` | Emisor, CORS y base SQLite |
+| backend | `ANTHROPIC_MODEL`, `GROQ_MODEL`, `OPENROUTER_MODEL` | Modelo por proveedor |
+| frontend | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_TRUSTED_ISSUERS` | URL del backend y emisores de confianza |
 
-Los secretos **nunca** se commitean: van en `.env` local (ignorado por git) o en Secret Manager.
+Los secretos no se commitean: van en el entorno local o en Secret Manager.
 
 </details>
 
-## ☁️ Deploy
+## Deploy
 
-Un servicio de Cloud Run por componente (`backend` y `frontend`), cada uno con su Dockerfile. Los comandos exactos están en [`docs/DEPLOY.md`](docs/DEPLOY.md).
+Un servicio de Cloud Run por componente, cada uno con su Dockerfile. Los comandos están en [`docs/DEPLOY.md`](docs/DEPLOY.md). El backend corre con `min = max = 1` instancia: las revocaciones viven en una SQLite local y una sola instancia garantiza que todas las requests las vean.
 
-> El backend corre con `min = max = 1` instancia: las revocaciones viven en una SQLite local, y una sola instancia garantiza que todas las requests las vean.
+## Reglas del track
 
-## 🛡️ Reglas del track
+Se cumplen las restricciones del [brief oficial](docs/source/brief_oficial_plata_sin_fronteras.md):
 
-Cumple las restricciones del [brief oficial](docs/source/brief_oficial_plata_sin_fronteras.md):
+- Solo datos simulados, siempre rotulados.
+- No se evaden controles regulatorios (KYC, AML, límites cambiarios).
+- Ningún agente ni LLM mueve, convierte ni dispone de fondos.
+- El LLM no es fuente de verdad ni motor de autorización: validación, reglas y permisos son deterministas.
+- El flujo completo se muestra desde el punto de vista de la persona usuaria.
 
-- ✅ Solo datos **simulados**, siempre rotulados («Datos simulados para demo»).
-- ✅ No evade controles regulatorios (KYC, AML, límites cambiarios).
-- ✅ Ningún agente ni LLM mueve, convierte ni dispone de fondos.
-- ✅ El LLM no es fuente de verdad ni motor de autorización: validación, reglas y permisos son deterministas.
-- ✅ El flujo completo se muestra desde el punto de vista de la persona usuaria.
-
-## 👥 Para el equipo
+## Para el equipo
 
 <details>
-<summary><b>Cómo trabajamos</b></summary>
+<summary>Cómo trabajamos</summary>
 
-1. Leer [`AGENTS.md`](AGENTS.md): reglas del equipo y del track (lo usan Codex y Claude Code).
-2. Leer [`memory/PROJECT.md`](memory/PROJECT.md) (estado), [`memory/DECISIONS.md`](memory/DECISIONS.md) y [`memory/ARCHITECTURE.md`](memory/ARCHITECTURE.md).
-3. Diseño y plan: [`docs/superpowers/`](docs/superpowers/).
+1. Leer [`AGENTS.md`](AGENTS.md): reglas del equipo y del track, que usan Codex y Claude Code.
+2. Leer [`memory/PROJECT.md`](memory/PROJECT.md), [`memory/DECISIONS.md`](memory/DECISIONS.md) y [`memory/ARCHITECTURE.md`](memory/ARCHITECTURE.md).
+3. Diseño y plan en [`docs/superpowers/`](docs/superpowers/).
 
 - Ramas `tipo/descripcion-corta`; nada de commits directos a `main`; todo por PR.
 - Conventional Commits en inglés: `feat(scope): add x`.
-- Si un PR cambia carpetas, endpoints o variables de entorno, actualiza `memory/ARCHITECTURE.md` en el mismo PR.
+- Si un PR cambia carpetas, endpoints o variables de entorno, actualizar `memory/ARCHITECTURE.md` en el mismo PR.
 - Nunca commitear secretos, tokens ni datos reales de usuarios.
-- Tareas y bugs → GitHub Issues.
+- Tareas y bugs en GitHub Issues.
 
 </details>
-
----
-
-<p align="center"><sub>Hecho para la hackatón de <b>belo</b> · Track <b>Plata sin fronteras</b> · Todos los datos son simulados</sub></p>
