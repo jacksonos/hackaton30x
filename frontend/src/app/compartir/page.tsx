@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { decodeJwt } from "jose";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { BarraAccion, Boton, Chip, Encabezado, ICONO_HECHO, Tarjeta } from "@/components/belo";
 import { Constancia, descargarPdf } from "@/components/Constancia";
-import { emitir, listarPersonas, obtenerHechos, pedirSeleccion, revocar } from "@/lib/api";
+import { emitir, listarConstancias, listarPersonas, obtenerHechos, pedirPrivacidad, pedirSeleccion, revocar } from "@/lib/api";
 import { formatearHecho } from "@/lib/formato";
-import type { EmitirOut, Hecho, Payload, SeleccionOut } from "@/lib/tipos";
+import type { EmitirOut, Hecho, Payload, PrivacidadOut, SeleccionOut } from "@/lib/tipos";
 
 const SUGERENCIAS = [
   "Quiero mostrar que pago puntual, pero no cuánto mando",
@@ -27,12 +27,52 @@ function Compartir() {
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [copiado, setCopiado] = useState(false);
+  const [privacidad, setPrivacidad] = useState<PrivacidadOut | "cargando" | null>(null);
+  const [verifs, setVerifs] = useState(0);
+  const [aviso, setAviso] = useState(false);
+  const ultimas = useRef(0);
+  const clave = [...marcados].sort().join(",");
 
   useEffect(() => {
     if (!persona) return;
     obtenerHechos(persona).then((r) => setHechos(r.hechos)).catch((e) => setError(e.message));
     listarPersonas().then((l) => setNombre(l.find((p) => p.id === persona)?.nombre ?? "")).catch(() => {});
   }, [persona]);
+
+  // Asesoría de privacidad: se recalcula (con pausa) cada vez que cambia la selección.
+  useEffect(() => {
+    if (!persona || !sel || constancia || !clave) return setPrivacidad(null);
+    let vigente = true;
+    setPrivacidad("cargando");
+    const t = setTimeout(() => {
+      pedirPrivacidad(persona, clave.split(","))
+        .then((r) => vigente && setPrivacidad(r))
+        .catch(() => vigente && setPrivacidad(null));
+    }, 600);
+    return () => {
+      vigente = false;
+      clearTimeout(t);
+    };
+  }, [persona, sel, clave, constancia]);
+
+  // Tras emitir: cada 3 s mira si alguien verificó la constancia y avisa.
+  useEffect(() => {
+    if (!persona || !constancia || revocada) return;
+    const t = setInterval(() => {
+      listarConstancias(persona)
+        .then((l) => {
+          const n = l.find((c) => c.jti === constancia.jti)?.verificaciones ?? 0;
+          if (n > ultimas.current) {
+            setAviso(true);
+            setTimeout(() => setAviso(false), 5000);
+          }
+          ultimas.current = n;
+          setVerifs(n);
+        })
+        .catch(() => {});
+    }, 3000);
+    return () => clearInterval(t);
+  }, [persona, constancia, revocada]);
 
   if (!persona) return <p>Entra desde el <Link className="text-menta underline" href="/">inicio</Link>.</p>;
   const q = `?persona=${encodeURIComponent(persona)}`;
@@ -102,8 +142,15 @@ function Compartir() {
           </Tarjeta>
         ) : (
           <>
-            <p className="aparecer mb-4 flex items-center gap-2 text-menta">✓ Firmada por belo · lista para presentar</p>
-            <Constancia className="emitir" payload={decodeJwt(constancia.jws) as unknown as Payload} enlace={enlace} />
+            {aviso && (
+              <div role="status" className="aparecer fixed inset-x-4 top-9 z-30 mx-auto flex max-w-md items-center gap-3 rounded-2xl bg-menta p-4 font-semibold text-black shadow-2xl">
+                <span className="text-2xl">🔔</span> Tu constancia acaba de ser verificada
+              </div>
+            )}
+            <p className="aparecer mb-4 flex items-center gap-2 text-menta">
+              ✓ Firmada por belo · {verifs === 0 ? "aún no verificada" : `verificada ${verifs} ${verifs === 1 ? "vez" : "veces"}`}
+            </p>
+            <Constancia className="emitir" payload={decodeJwt(constancia.jws) as unknown as Payload} enlace={enlace} jws={constancia.jws} />
             <p className="aparecer mt-4 text-center text-tenue">Preséntala en tu banco, cooperativa o caja: impresa, en PDF o con el enlace.</p>
             <div className="mt-5 space-y-3">
               <Boton onClick={() => descargarPdf(constancia.jti)}>Descargar PDF</Boton>
@@ -115,6 +162,7 @@ function Compartir() {
           </>
         )}
         {error && <p className="mt-3 text-red-400">{error}</p>}
+        <Link href={`/constancias${q}`} className="mt-5 block text-center font-semibold text-menta">Ver mis constancias ›</Link>
       </>
     );
   }
@@ -165,6 +213,17 @@ function Compartir() {
               );
             })}
           </Tarjeta>
+
+          {privacidad && (
+            <Tarjeta className="mt-4 border-sky-400/40 bg-gradient-to-br from-sky-950 to-tarjeta">
+              <h2 className="font-semibold text-sky-300">🛡️ Antes de emitir: qué revelas</h2>
+              {privacidad === "cargando" ? (
+                <p className="mt-2 animate-pulse text-tenue">Analizando lo que vas a compartir…</p>
+              ) : (
+                <p className="aparecer mt-2 leading-relaxed">{privacidad.texto}</p>
+              )}
+            </Tarjeta>
+          )}
 
           <Tarjeta className="mt-4 border-dashed">
             <h2 className="font-semibold">👀 Esto verá el prestamista</h2>

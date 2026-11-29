@@ -1,4 +1,8 @@
+"use client";
+
+import { decodeProtectedHeader } from "jose";
 import { QRCodeSVG } from "qrcode.react";
+import { useEffect, useState } from "react";
 import { formatearHecho } from "@/lib/formato";
 import type { Hecho, Payload } from "@/lib/tipos";
 
@@ -19,8 +23,24 @@ export function descargarPdf(jti: string) {
 }
 
 /** Documento formal, idéntico para la persona y para la entidad que lo recibe. Se renderiza solo desde el payload firmado. */
-export function Constancia({ payload: p, enlace, className = "" }: { payload: Payload; enlace: string; className?: string }) {
+export function Constancia({ payload: p, enlace, jws, className = "" }: { payload: Payload; enlace: string; jws: string; className?: string }) {
   const hechos = p.hechos as Hecho[];
+  const [huella, setHuella] = useState("…");
+  let kid = "—";
+  try {
+    kid = decodeProtectedHeader(jws).kid ?? "—";
+  } catch {}
+
+  // Huella SHA-256 del documento firmado: cualquier cambio en el token la altera.
+  useEffect(() => {
+    crypto.subtle
+      ?.digest("SHA-256", new TextEncoder().encode(jws))
+      .then((b) => {
+        const hex = [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("").toUpperCase();
+        setHuella(hex.slice(0, 32).match(/.{4}/g)!.join(" "));
+      })
+      .catch(() => setHuella("no disponible"));
+  }, [jws]);
   return (
     <article className={`imprimible relative overflow-hidden rounded-lg bg-white p-6 font-serif text-[13px] leading-snug text-neutral-900 shadow-2xl ${className}`}>
       <span aria-hidden className="pointer-events-none absolute inset-0 flex items-center justify-center text-5xl font-black tracking-widest text-red-600/10 [transform:rotate(-30deg)]">
@@ -64,17 +84,33 @@ export function Constancia({ payload: p, enlace, className = "" }: { payload: Pa
         financiera de su elección (banco, cooperativa o caja).
       </p>
 
-      <footer className="mt-5 flex gap-4 border-t border-neutral-300 pt-4">
+      <section className="mt-5 rounded border border-neutral-300 bg-neutral-50 p-3 font-sans text-[10.5px] leading-relaxed text-neutral-700">
+        <p className="font-semibold uppercase tracking-wider text-neutral-900">Firma electrónica</p>
+        <dl className="mt-1 grid grid-cols-[auto_1fr] gap-x-3">
+          <dt>Emisor</dt><dd>belo (emisor de demostración)</dd>
+          <dt>Algoritmo</dt><dd>EdDSA · Ed25519</dd>
+          <dt>Clave</dt><dd className="font-mono">{kid}</dd>
+          <dt>Huella SHA-256</dt><dd className="font-mono">{huella}</dd>
+          <dt>Titular del control</dt><dd>la persona titular puede revocarla en cualquier momento</dd>
+        </dl>
+      </section>
+
+      <footer className="mt-4 flex gap-4 border-t border-neutral-300 pt-4">
         <QRCodeSVG value={enlace} size={96} level="L" className="shrink-0" />
         <div className="space-y-1 text-[11px] text-neutral-600">
           <p className="font-sans font-semibold text-neutral-900">Verificación</p>
-          <p>Escanee el código. La firma digital de belo (Ed25519) prueba que el documento no fue alterado y muestra si sigue vigente o fue revocado.</p>
+          <p>
+            Documento emitido electrónicamente. Su autenticidad, vigencia y estado de revocación pueden verificarse
+            escaneando este código; la firma prueba que no fue alterado.
+          </p>
           <p>No es un score ni una garantía de crédito: la decisión corresponde a la entidad.</p>
         </div>
       </footer>
-      <p className="mt-3 text-center font-sans text-[10px] font-bold uppercase tracking-widest text-red-700">
-        Datos simulados · demostración del hackatón
-      </p>
+      <div className="mt-3 flex items-center justify-between font-sans text-[10px] text-neutral-500">
+        <span>Folio {folio(p.jti)}</span>
+        <span className="font-bold uppercase tracking-widest text-red-700">Datos simulados · demo</span>
+        <span>Página 1 de 1</span>
+      </div>
     </article>
   );
 }

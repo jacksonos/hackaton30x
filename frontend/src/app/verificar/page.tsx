@@ -112,7 +112,7 @@ function Resultado({ r }: { r: ResultadoVerificacion }) {
       {p && r.firma === "valida" && (
         <>
           <p className="px-1 text-sm text-neutral-500">Coteje el nombre y el documento con la persona presente.</p>
-          <Constancia payload={p} enlace={window.location.href} />
+          <Constancia payload={p} enlace={window.location.href} jws={window.location.hash.slice(1)} />
           <button onClick={() => descargarPdf(p.jti)} className="rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white">
             Descargar PDF
           </button>

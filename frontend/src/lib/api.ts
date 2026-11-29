@@ -1,9 +1,12 @@
 import type {
+  ActividadMes,
   CoachOut,
+  ConstanciaResumen,
   EmitirOut,
   EstadoOut,
   HechosOut,
   PersonaResumen,
+  PrivacidadOut,
   SeleccionOut,
 } from "./tipos";
 
@@ -37,3 +40,8 @@ export const pedirSeleccion = (personaId: string, texto: string) =>
 export const emitir = (personaId: string, ids: string[]) =>
   pedir<EmitirOut>("/constancias", post({ persona_id: personaId, ids }));
 export const revocar = (jti: string) => pedir<EstadoOut>(`/constancias/${id(jti)}/revocar`, post());
+export const pedirPrivacidad = (personaId: string, ids: string[]) =>
+  pedir<PrivacidadOut>(`/personas/${id(personaId)}/privacidad`, post({ ids }));
+export const listarConstancias = (personaId: string) =>
+  pedir<ConstanciaResumen[]>(`/personas/${id(personaId)}/constancias`);
+export const obtenerActividad = (personaId: string) => pedir<ActividadMes[]>(`/personas/${id(personaId)}/actividad`);

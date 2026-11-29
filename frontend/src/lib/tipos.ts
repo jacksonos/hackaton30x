@@ -85,3 +85,24 @@ export interface Payload {
   titular: { nombre: string; documento: string };
   hechos: Pick<Hecho, "id" | "etiqueta" | "valor">[];
 }
+
+export interface PrivacidadOut {
+  texto: string;
+  fuente: Fuente;
+}
+
+export interface ConstanciaResumen {
+  jti: string;
+  iat: number;
+  exp: number;
+  estado: "vigente" | "vencida" | "revocada";
+  hechos: string[];
+  verificaciones: number;
+  ultima_verificacion: number | null;
+}
+
+export interface ActividadMes {
+  mes: string; // yyyy-mm
+  envios: number;
+  ingreso: boolean;
+}

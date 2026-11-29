@@ -39,6 +39,7 @@ Implementadas (backend):
 | `GET /personas`, `GET /personas/{id}/hechos` | 3 |
 | `POST /constancias`, `POST /constancias/{jti}/revocar`, `GET /constancias/{jti}/estado`, `GET /.well-known/jwks.json` | 4 |
 | `POST /personas/{id}/coach`, `POST /personas/{id}/seleccion` | 7 |
+| `POST /personas/{id}/privacidad` (IA: qué revela la selección), `GET /personas/{id}/constancias` (con verificaciones), `GET /personas/{id}/actividad` (envíos por mes) | mejoras |
 
 Vistas (frontend):
 
@@ -49,6 +50,7 @@ Vistas (frontend):
 | `/intro?persona=` | Presentación de la función (estilo «Request your card») | UI belo |
 | `/historial?persona=` | Hechos + coach | 9 |
 | `/compartir?persona=` | Selección, vista previa, emisión, QR, revocar | 9 |
+| `/constancias?persona=` | Mis constancias: estado, quién verificó y cuándo, revocar | mejoras |
 | `/verificar#<jws>` | Vista del prestamista: verifica firma en el navegador, estado y pre-aprobación simulada | 5, 6 |
 
 Backend: `app/{main,modelos,personas,hechos,constancias,ia}.py`; datos en `data/personas/`; tests con `pytest` (clave de firma efímera en `tests/conftest.py`). Frontend: piezas visuales estilo belo en `src/components/belo.tsx`; lógica pura en `src/lib/` (`verificar`, `preaprobacion`, `formato`, `api`, `tipos`), probada con `vitest`.
@@ -67,3 +69,5 @@ _Formato: `- AAAA-MM-DD · qué cambió · por qué · PR #n`_
 - 2026-11-29 · Vistas de la persona con el lenguaje visual de la app de belo (oscuro, acento menta) y entrada desde un Home y una hoja de atajos simulados; se quita el selector de persona · la función se presenta como integrable en la app; reemplaza «solo tema claro» (el prestamista sigue en claro) · rama `feat/belo-ui`
 - 2026-11-29 · La constancia se muestra como documento formal (folio derivado del `jti`, «A quien corresponda», QR) igual para la persona y la entidad, con «Descargar PDF» vía impresión del navegador; `/verificar` solo muestra el documento si la firma es válida · el diseño la trataba como constancia en papel y la UI no lo transmitía; un documento con aspecto oficial no debe mostrarse si la firma falla · rama `feat/belo-ui`
 - 2026-11-29 · IA también por Groq u OpenRouter (modelos gratuitos) con un adaptador compatible con OpenAI en `ia.py`; prioridad Anthropic > Groq > OpenRouter; timeout 15 s para estos · el equipo no cuenta con API key de Anthropic (D-004) · rama `feat/openrouter`
+- 2026-11-29 · Cada `GET /constancias/{jti}/estado` se registra como verificación (tabla `verificaciones`) y la persona lo ve en `/constancias` y como aviso en vivo; la tabla `constancias` suma `iat` y `hechos` · el diseño no daba a la persona visibilidad ni revocación fuera de la pantalla de emisión · rama `feat/mvp-mejoras`
+- 2026-11-29 · Se implementa la «vista previa explicada» del diseño §6.2.3 como asesoría de privacidad con IA (`/privacidad`), con fallback determinista y sin enviar montos al LLM · rama `feat/mvp-mejoras`
