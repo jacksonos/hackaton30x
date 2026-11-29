@@ -14,6 +14,22 @@ git clone https://github.com/jacksonos/hackaton30x.git
 2. Leer `memory/PROJECT.md` (estado actual) y `memory/DECISIONS.md`.
 3. Implementar: tomar tu issue de carril (#4 Task 0 en equipo → #5/#6/#7 → #8 ensayo) y seguir el plan en `docs/superpowers/plans/`.
 
+## Correr local
+
+Requisitos: Python 3.12, Node 22.
+
+```bash
+# backend (http://localhost:8000)
+cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
+cp .env.example .env   # completar SIGNING_KEY_PEM (python scripts/generar_clave.py) y ANTHROPIC_API_KEY; nunca commitear
+.venv/bin/uvicorn app.main:app --reload
+curl localhost:8000/health   # {"ok":true}
+
+# frontend (http://localhost:3000)
+cd frontend && npm install && npm run dev
+npm test && npm run build
+```
+
 ## Estructura
 
 ```

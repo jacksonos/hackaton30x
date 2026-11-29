@@ -8,9 +8,9 @@ Mapa de lo que **realmente existe** en el repo. El diseño original está en `do
 
 | Componente | Carpeta | Tecnología | Deploy | Estado |
 |---|---|---|---|---|
-| Backend «belo» simulado | `backend/` | FastAPI · Python 3.12 · PyJWT (EdDSA) · SQLite | Cloud Run `backend` (min=max=1) | planificado (Task 0) |
-| Frontend persona + prestamista | `frontend/` | Next.js 15 · TS · Tailwind · `jose` | Cloud Run `frontend` | planificado (Task 0) |
-| IA | `backend/app/ia.py` | Claude API (`ANTHROPIC_MODEL`, default `claude-sonnet-5-5`) | — | planificado (Task 7) |
+| Backend «belo» simulado | `backend/` | FastAPI · Python 3.12 · PyJWT (EdDSA) · SQLite | Cloud Run `backend` (min=max=1) | implementado local (Tasks 1–4, 7); sin deploy |
+| Frontend persona + prestamista | `frontend/` | Next.js 15 · TS · Tailwind · `jose` | Cloud Run `frontend` | implementado local (Tasks 5, 6, 9); sin deploy |
+| IA | `backend/app/ia.py` | Claude API (`ANTHROPIC_MODEL`, default `claude-sonnet-5-5`) | — | implementado (Task 7); con fallback si falta `ANTHROPIC_API_KEY`; probado solo con cliente falso |
 
 ## URLs
 
@@ -31,6 +31,34 @@ Mapa de lo que **realmente existe** en el repo. El diseño original está en `do
 
 Fuente de verdad: el código (`backend/app/modelos.py`, `frontend/src/lib/tipos.ts`) y `/docs` de FastAPI. Lista inicial de rutas: plan, Task 0.
 
+Implementadas (backend):
+
+| Ruta | Task |
+|---|---|
+| `GET /health` | 0 |
+| `GET /personas`, `GET /personas/{id}/hechos` | 3 |
+| `POST /constancias`, `POST /constancias/{jti}/revocar`, `GET /constancias/{jti}/estado`, `GET /.well-known/jwks.json` | 4 |
+| `POST /personas/{id}/coach`, `POST /personas/{id}/seleccion` | 7 |
+
+Vistas (frontend):
+
+| Ruta | Qué | Task |
+|---|---|---|
+| `/` | Selector de persona | 9 |
+| `/historial?persona=` | Hechos + coach | 9 |
+| `/compartir?persona=` | Selección, vista previa, emisión, QR, revocar | 9 |
+| `/verificar#<jws>` | Vista del prestamista: verifica firma en el navegador, estado y pre-aprobación simulada | 5, 6 |
+
+Backend: `app/{main,modelos,personas,hechos,constancias,ia}.py`; datos en `data/personas/`; tests con `pytest` (clave de firma efímera en `tests/conftest.py`). Frontend: lógica pura en `src/lib/` (`verificar`, `preaprobacion`, `formato`, `api`, `tipos`), probada con `vitest`.
+
 ## Desvíos respecto del diseño
 
-_(Ninguno todavía. Formato: `- AAAA-MM-DD · qué cambió · por qué · PR #n`)_
+_Formato: `- AAAA-MM-DD · qué cambió · por qué · PR #n`_
+
+- 2026-11-28 · `/verificar` guarda en memoria el JWKS tras la primera descarga · sin eso, una caída del emisor daba rojo en vez del amarillo «no verificado» del diseño §6.4 · rama `feat/historial-sin-fronteras`
+- 2026-11-28 · Si el JWKS no se puede descargar la firma sale `invalida`; una constancia vencida no consulta el estado; `tipo` distinto o sin `jti` ⇒ `malformada` · el plan no lo define · ídem
+- 2026-11-28 · Vista previa de `/compartir` muestra solo el nombre del titular · el contrato `GET /personas` no expone el documento (aparece en la constancia emitida) · ídem
+- 2026-11-28 · `saldo_promedio_usd` = promedio del saldo sobre todas las transacciones · el plan no lo define · ídem
+- 2026-11-28 · Frontend solo en tema claro · los paneles de color no eran legibles en modo oscuro · ídem
+- 2026-11-28 · Datos de Rosa: el ingreso mensual cae el día 20 (el de sep-2025 el mismo día del primer envío) · evita saldo negativo · ídem
+- 2026-11-28 · IA: timeout 8 s sin reintentos; texto libre cortado a 500 caracteres · demo no debe colgarse · ídem
