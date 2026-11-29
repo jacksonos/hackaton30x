@@ -21,7 +21,7 @@ Requisitos: Python 3.12, Node 22.
 ```bash
 # backend (http://localhost:8000)
 cd backend && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-cp .env.example .env   # completar SIGNING_KEY_PEM y ANTHROPIC_API_KEY (nunca commitear)
+cp .env.example .env   # completar SIGNING_KEY_PEM (python scripts/generar_clave.py) y ANTHROPIC_API_KEY; nunca commitear
 .venv/bin/uvicorn app.main:app --reload
 curl localhost:8000/health   # {"ok":true}
 

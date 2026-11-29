@@ -31,6 +31,14 @@ Mapa de lo que **realmente existe** en el repo. El diseño original está en `do
 
 Fuente de verdad: el código (`backend/app/modelos.py`, `frontend/src/lib/tipos.ts`) y `/docs` de FastAPI. Lista inicial de rutas: plan, Task 0.
 
+Implementadas (backend):
+
+| Ruta | Task |
+|---|---|
+| `GET /health` | 0 |
+| `GET /personas`, `GET /personas/{id}/hechos` | 3 |
+| `POST /constancias`, `POST /constancias/{jti}/revocar`, `GET /constancias/{jti}/estado`, `GET /.well-known/jwks.json` | 4 |
+
 ## Desvíos respecto del diseño
 
 _(Ninguno todavía. Formato: `- AAAA-MM-DD · qué cambió · por qué · PR #n`)_
