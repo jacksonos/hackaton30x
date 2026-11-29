@@ -5,9 +5,6 @@
 *.pem
 *.key
 
-# Config local de Claude Code
-.claude/settings.local.json
-
 # Dependencias / builds
 node_modules/
 .next/

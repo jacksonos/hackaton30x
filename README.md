@@ -155,9 +155,8 @@ frontend/
   src/lib/            verificar, preaprobacion, formato, api, tipos
 docs/
   DEPLOY.md           despliegue en Cloud Run
-  source/             brief oficial y contexto (no editar)
-  superpowers/        diseño aprobado y plan de implementación
-memory/               estado, decisiones y arquitectura viva del equipo
+  source/             brief oficial y contexto de negocio
+pitch/                video del pitch (Remotion y Playwright)
 ```
 
 </details>
@@ -208,19 +207,9 @@ Se cumplen las restricciones del [brief oficial](docs/source/brief_oficial_plata
 - El LLM no es fuente de verdad ni motor de autorización: validación, reglas y permisos son deterministas.
 - El flujo completo se muestra desde el punto de vista de la persona usuaria.
 
-## Para el equipo
+## Contribuir
 
-<details>
-<summary>Cómo trabajamos</summary>
-
-1. Leer [`AGENTS.md`](AGENTS.md): reglas del equipo y del track, que usan Codex y Claude Code.
-2. Leer [`memory/PROJECT.md`](memory/PROJECT.md), [`memory/DECISIONS.md`](memory/DECISIONS.md) y [`memory/ARCHITECTURE.md`](memory/ARCHITECTURE.md).
-3. Diseño y plan en [`docs/superpowers/`](docs/superpowers/).
-
-- Ramas `tipo/descripcion-corta`; nada de commits directos a `main`; todo por PR.
+- Ramas `tipo/descripcion-corta`; los cambios entran por PR a `main`.
 - Conventional Commits en inglés: `feat(scope): add x`.
-- Si un PR cambia carpetas, endpoints o variables de entorno, actualizar `memory/ARCHITECTURE.md` en el mismo PR.
 - Nunca commitear secretos, tokens ni datos reales de usuarios.
 - Tareas y bugs en GitHub Issues.
-
-</details>

@@ -10,7 +10,7 @@ Dos servicios: `backend` (FastAPI) y `frontend` (Next.js), cada uno con su `Dock
 - [ ] API key de **Groq** (https://console.groq.com/keys). Se carga en Secret Manager en el paso 2; nunca en el repo ni en el chat.
 - [ ] Clonar el repo y pararse en la raíz, en `main` actualizado.
 - [ ] Pasos 0 → 5 de abajo, en orden (≈15 min; cada build tarda 3–5 min).
-- [ ] Anotar las URLs en `memory/ARCHITECTURE.md` (sección URLs) y abrir PR.
+- [ ] Anotar las URLs de la demo en el `README.md` y abrir PR.
 - [ ] Al terminar la hackatón: paso 7 (apagar), porque el backend queda siempre encendido.
 
 ## 0. Variables
