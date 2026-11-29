@@ -55,3 +55,28 @@ class EmitirOut(BaseModel):
 
 class EstadoOut(BaseModel):
     estado: Literal["vigente", "vencida", "revocada"]
+
+
+class PrivacidadIn(BaseModel):
+    ids: list[str]
+
+
+class PrivacidadOut(BaseModel):
+    texto: str
+    fuente: Literal["ia", "fallback"]
+
+
+class ConstanciaResumen(BaseModel):
+    jti: str
+    iat: int
+    exp: int
+    estado: Literal["vigente", "vencida", "revocada"]
+    hechos: list[str]
+    verificaciones: int
+    ultima_verificacion: int | None
+
+
+class ActividadMes(BaseModel):
+    mes: str  # yyyy-mm
+    envios: int
+    ingreso: bool

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { formatearHecho } from "@/lib/formato";
+import { Constancia, descargarPdf } from "@/components/Constancia";
 import { evaluarPreaprobacion } from "@/lib/preaprobacion";
 import type { Hecho } from "@/lib/tipos";
 import { verificarConstancia, type ResultadoVerificacion } from "@/lib/verificar";
@@ -40,17 +40,21 @@ function banner(r: ResultadoVerificacion): Banner {
 }
 
 const COLORES: Record<Banner["color"], string> = {
-  verde: "bg-green-100 text-green-900 border-green-400",
-  amarillo: "bg-yellow-100 text-yellow-900 border-yellow-400",
-  rojo: "bg-red-100 text-red-900 border-red-400",
+  verde: "bg-emerald-50 text-emerald-900 border-emerald-300",
+  amarillo: "bg-amber-50 text-amber-900 border-amber-300",
+  rojo: "bg-red-50 text-red-900 border-red-300",
+};
+
+const SELLO: Record<Banner["color"], string> = {
+  verde: "bg-emerald-500",
+  amarillo: "bg-amber-400",
+  rojo: "bg-red-500",
 };
 
 const ETIQUETA_REQUERIDO: Record<string, string> = {
   antiguedad_meses: "antigüedad en meses",
   regularidad_pct: "envíos puntuales",
 };
-
-const fecha = (seg: number) => new Date(seg * 1000).toLocaleDateString("es-PE", { dateStyle: "long" });
 
 export default function Verificar() {
   const [estado, setEstado] = useState<Estado>({ fase: "cargando" });
@@ -69,20 +73,23 @@ export default function Verificar() {
   }, [verificar]);
 
   return (
-    <main className="mx-auto max-w-xl space-y-4 p-6">
-      <h1 className="text-2xl font-semibold">Verificar constancia</h1>
-      <p className="rounded border border-gray-300 bg-gray-100 px-3 py-1 text-sm">
+    <div className="min-h-dvh bg-neutral-100 text-neutral-900 [color-scheme:light]">
+    <main className="mx-auto max-w-xl space-y-4 px-5 pt-12 pb-10">
+      <p className="text-sm font-medium text-neutral-500">Verificador de constancias · emitidas por belo</p>
+      <h1 className="text-2xl font-bold">Verificar constancia</h1>
+      <p className="rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm">
         Datos simulados: demostración del hackatón, no son datos reales.
       </p>
 
-      {estado.fase === "cargando" && <p>Verificando…</p>}
+      {estado.fase === "cargando" && <p className="animate-pulse">Verificando firma…</p>}
       {estado.fase === "sin_token" && <p>Abre este enlace desde el QR de una constancia.</p>}
       {estado.fase === "listo" && <Resultado r={estado.r} />}
 
-      <button onClick={verificar} className="rounded border border-gray-400 px-3 py-1 text-sm">
+      <button onClick={verificar} className="rounded-full border border-neutral-400 px-4 py-2 text-sm font-medium">
         Volver a verificar
       </button>
     </main>
+    </div>
   );
 }
 
@@ -95,34 +102,22 @@ function Resultado({ r }: { r: ResultadoVerificacion }) {
 
   return (
     <>
-      <div role="status" className={`rounded border p-3 font-medium ${COLORES[b.color]}`}>
-        {b.texto}
+      <div role="status" className={`emitir flex items-center gap-4 rounded-2xl border p-4 font-semibold ${COLORES[b.color]}`}>
+        <span className={`flex size-12 shrink-0 items-center justify-center rounded-full text-2xl text-white ${SELLO[b.color]}`}>
+          {b.color === "verde" ? "✓" : b.color === "amarillo" ? "!" : "✗"}
+        </span>
+        <span>{b.texto.replace(/^[✓✗]\s*/, "")}</span>
       </div>
 
-      {p && (
+      {p && r.firma === "valida" && (
         <>
-          <section className="space-y-1">
-            <h2 className="font-semibold">Titular</h2>
-            <p>{p.titular.nombre}</p>
-            <p>{p.titular.documento}</p>
-            <p className="text-sm text-gray-600">Coteje estos datos con la persona presente.</p>
-          </section>
+          <p className="px-1 text-sm text-neutral-500">Coteje el nombre y el documento con la persona presente.</p>
+          <Constancia payload={p} enlace={window.location.href} jws={window.location.hash.slice(1)} />
+          <button onClick={() => descargarPdf(p.jti)} className="rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white">
+            Descargar PDF
+          </button>
 
-          <section className="space-y-1 text-sm">
-            <p>Emisor: {p.iss}</p>
-            <p>Emitida: {fecha(p.iat)} · Vence: {fecha(p.exp)}</p>
-          </section>
-
-          <section>
-            <h2 className="font-semibold">Hechos compartidos</h2>
-            <ul className="list-inside list-disc">
-              {hechos.map((h) => (
-                <li key={h.id}>{formatearHecho(h)}</li>
-              ))}
-            </ul>
-          </section>
-
-          <section className="rounded border-2 border-dashed border-gray-400 p-3">
+          <section className="rounded-2xl border-2 border-dashed border-neutral-300 p-4">
             <h2 className="font-semibold">Simulación de Cooperativa Andina (no es de belo)</h2>
             {!vigenteOIncierta ? (
               <p>No se evalúa: la constancia no está vigente.</p>
