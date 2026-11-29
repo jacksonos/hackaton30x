@@ -100,14 +100,14 @@ def test_api_coach_y_seleccion_sin_clave(client, monkeypatch):
     assert client.post("/personas/nadie/seleccion", json={"texto": "x"}).status_code == 404
 
 
-def _openrouter(respuesta):
+def _openrouter(respuesta, fin="stop"):
     import httpx
     from app.ia import _CompatibleOpenAI
     pedidos = []
 
     def manejar(req):
         pedidos.append(json.loads(req.content))
-        return httpx.Response(200, json={"choices": [{"message": respuesta}]})
+        return httpx.Response(200, json={"choices": [{"message": respuesta, "finish_reason": fin}]})
 
     return _CompatibleOpenAI("https://x/v1/chat/completions", "k", "modelo/free", http=httpx.Client(transport=httpx.MockTransport(manejar))), pedidos
 
@@ -145,3 +145,14 @@ def test_coach_envia_unidades_a_la_ia():
     c = falso(texto="ok")
     coach(hechos_rosa, cliente=c)
     assert "15 días entre envíos" in c.messages.llamadas[0]["messages"][0]["content"]
+
+
+def test_coach_que_juzga_o_promete_usa_fallback():
+    for t in ["Los prestamistas te verán con confianza.", "Esto te ayudará a ser aprobada."]:
+        assert coach(hechos_rosa, cliente=falso(texto=t)).fuente == "fallback"
+
+
+def test_compatible_respuesta_cortada_usa_fallback():
+    c, pedidos = _openrouter({"content": "Tu historial"}, fin="length")
+    assert coach(hechos_rosa, cliente=c).fuente == "fallback"
+    assert pedidos[0]["max_tokens"] >= 2000
