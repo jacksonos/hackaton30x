@@ -1,0 +1,7 @@
+{
+  "name": "pitch-grabador",
+  "private": true,
+  "type": "module",
+  "scripts": { "grabar": "node grabar.mjs" },
+  "dependencies": { "playwright": "1.55.0" }
+}

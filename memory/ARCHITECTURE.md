@@ -11,6 +11,7 @@ Mapa de lo que **realmente existe** en el repo. El diseño original está en `do
 | Backend «belo» simulado | `backend/` | FastAPI · Python 3.12 · PyJWT (EdDSA) · SQLite | Cloud Run `backend` (min=max=1) | implementado local (Tasks 1–4, 7); sin deploy |
 | Frontend persona + prestamista | `frontend/` | Next.js 15 · TS · Tailwind · `jose` | Cloud Run `frontend` | implementado local (Tasks 5, 6, 9); sin deploy |
 | IA | `backend/app/ia.py` | Claude API, Groq u OpenRouter (D-004); `ANTHROPIC_MODEL` default `claude-sonnet-5-5` | — | implementado (Task 7); con fallback si falta `ANTHROPIC_API_KEY`; probado solo con cliente falso |
+| Video del pitch | `pitch/` | Playwright 1.55 (graba la app real) · Remotion 4 (montaje) | — (render local → `pitch/out/pitch.mp4`) | implementado; falta voz en off |
 
 ## URLs
 

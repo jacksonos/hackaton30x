@@ -1,0 +1,69 @@
+{
+  "fps": 30,
+  "ancho": 1920,
+  "alto": 1080,
+  "equipo": "PepOS",
+  "voz_id": "v_el32_v10",
+  "escenas": [
+    {
+      "id": "problema",
+      "tipo": "titulo",
+      "segundos": 13,
+      "voz": "Rosa es venezolana y vive en Lima. Hace catorce meses le manda plata a su mamá en Caracas, cada quince días, sin fallar. Pero para un banco peruano, Rosa no tiene historial.",
+      "velocidad": 1.08
+    },
+    {
+      "id": "idea",
+      "tipo": "titulo",
+      "segundos": 9,
+      "voz": "Con Historial sin fronteras, sus envíos en belo se convierten en una constancia firmada por belo, que ella controla."
+    },
+    {
+      "id": "entrada",
+      "tipo": "demo",
+      "segundos": 12,
+      "voz": "Desde la app, Rosa ve su historial: catorce meses, veintiocho envíos, todos puntuales. La IA le explica qué lo fortalece."
+    },
+    {
+      "id": "seleccion",
+      "tipo": "demo",
+      "segundos": 20,
+      "voz": "Ella decide qué mostrar, con sus palabras, y la IA marca esos datos. Si agrega el corredor, la IA le advierte qué podría deducir la entidad: su vínculo con Venezuela. Rosa lo quita."
+    },
+    {
+      "id": "emision",
+      "tipo": "demo",
+      "segundos": 12,
+      "voz": "belo firma solo lo que ella eligió. Una constancia formal, con folio y firma electrónica, lista para su banco, cooperativa o caja."
+    },
+    {
+      "id": "verificacion",
+      "tipo": "demo",
+      "segundos": 16,
+      "voz": "La entidad escanea el QR y, al instante, Rosa recibe el aviso: alguien verificó su constancia. La firma se comprueba en el navegador, sin llamar a belo."
+    },
+    {
+      "id": "revocacion",
+      "tipo": "demo",
+      "segundos": 10,
+      "voz": "Si cambia de opinión, la revoca con un toque, y deja de ser válida."
+    },
+    {
+      "id": "por-que",
+      "tipo": "titulo",
+      "segundos": 19,
+      "voz": "No es un score ni un préstamo: belo certifica hechos y la entidad decide. La IA explica y protege, pero nunca toca lo que se firma ni mueve dinero. belo ya tiene los datos; solo suma firma y verificación."
+    },
+    {
+      "id": "cierre",
+      "tipo": "titulo",
+      "segundos": 9,
+      "voz": "Historial sin fronteras. Tu historia financiera viaja contigo. Un proyecto de PepOS.",
+      "voz_tts": "Historial sin fronteras. Tu historia financiera viaja contigo. Un proyecto de Pep Oes."
+    }
+  ],
+  "musica": {
+    "archivo": "musica/inspired.mp3",
+    "credito": "Música: “Inspired” – Kevin MacLeod (incompetech.com) · CC BY 4.0"
+  }
+}
