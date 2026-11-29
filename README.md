@@ -1,4 +1,4 @@
-# Historial sin fronteras
+<img src="docs/img/banner.svg" alt="Historial sin fronteras" width="100%">
 
 Una persona migrante sin historial bancario convierte su historial de remesas en una constancia verificable, firmada y controlada por ella, para pedir un microcrédito a un prestamista externo. Proyecto del track *Plata sin fronteras* de la hackatón de belo. Todos los datos son simulados.
 
