@@ -8,8 +8,8 @@ Mapa de lo que **realmente existe** en el repo. El diseño original está en `do
 
 | Componente | Carpeta | Tecnología | Deploy | Estado |
 |---|---|---|---|---|
-| Backend «belo» simulado | `backend/` | FastAPI · Python 3.12 · PyJWT (EdDSA) · SQLite | Cloud Run `backend` (min=max=1) | planificado (Task 0) |
-| Frontend persona + prestamista | `frontend/` | Next.js 15 · TS · Tailwind · `jose` | Cloud Run `frontend` | planificado (Task 0) |
+| Backend «belo» simulado | `backend/` | FastAPI · Python 3.12 · PyJWT (EdDSA) · SQLite | Cloud Run `backend` (min=max=1) | esqueleto |
+| Frontend persona + prestamista | `frontend/` | Next.js 15 · TS · Tailwind · `jose` | Cloud Run `frontend` | esqueleto |
 | IA | `backend/app/ia.py` | Claude API (`ANTHROPIC_MODEL`, default `claude-sonnet-5-5`) | — | planificado (Task 7) |
 
 ## URLs
