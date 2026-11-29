@@ -4,11 +4,13 @@
   "type": "module",
   "scripts": {
     "studio": "remotion studio",
-    "render": "remotion render Pitch out/pitch.mp4"
+    "render": "remotion render Pitch out/pitch.mp4",
+    "voz": "node --env-file=.env voz.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.547",
     "@remotion/google-fonts": "4.0.547",
+    "buildsol": "0.1.1",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "remotion": "4.0.547"

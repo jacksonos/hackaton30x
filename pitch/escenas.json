@@ -3,12 +3,14 @@
   "ancho": 1920,
   "alto": 1080,
   "equipo": "",
+  "voz_id": "v_el32_v10",
   "escenas": [
     {
       "id": "problema",
       "tipo": "titulo",
       "segundos": 13,
-      "voz": "Rosa es venezolana y vive en Lima. Hace catorce meses le manda plata a su mamá en Caracas, cada quince días, sin fallar. Pero para un banco peruano, Rosa no tiene historial."
+      "voz": "Rosa es venezolana y vive en Lima. Hace catorce meses le manda plata a su mamá en Caracas, cada quince días, sin fallar. Pero para un banco peruano, Rosa no tiene historial.",
+      "velocidad": 1.08
     },
     {
       "id": "idea",

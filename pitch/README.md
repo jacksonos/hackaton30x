@@ -23,9 +23,19 @@ node grabar.mjs        # ≈80 s → public/clips/{rosa,entidad}.webm + marcas.j
 
 La verificación de la firma necesita Chromium ≥ 137 (Ed25519 en WebCrypto); por eso Playwright 1.55.
 
-## 2. Voz en off
+## 2. Voz en off (Sol)
 
-Generar un mp3 por escena con los textos de `guion.md` (Sol AI u otro TTS) y guardarlos en `public/voz/<id>.mp3`.
+TTS de [Sol](https://www.buildsol.ai/docs) con el SDK oficial `buildsol`. La voz es `voz_id` en `escenas.json`
+(por defecto «Jimena», voz de presentación; el catálogo se consulta con `sol.voices.list()`).
+
+```bash
+cp .env.example .env     # pegar SOL_API_KEY (https://www.buildsol.ai/api-keys); .env no se commitea
+npm run voz              # genera las escenas que falten → public/voz/<id>.mp3
+npm run voz -- idea --forzar   # regenerar una escena
+```
+
+El script avisa si un audio dura más que su escena (se cortaría): acortar el texto o subir `velocidad` en esa escena.
+No reintenta solo: cada llamada consume caracteres del saldo de Sol.
 
 ## 3. Render
 
