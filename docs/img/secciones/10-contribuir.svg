@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 84" role="img" aria-label="Contribuir">
+  <title>Contribuir</title>
+  <style>
+    .sans { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+  </style>
+  <rect width="1200" height="84" rx="12" fill="#151816"/>
+  <text class="mono" x="40" y="50" font-size="15" fill="#8B948E">10</text>
+  <line x1="84" y1="30" x2="84" y2="54" stroke="#FFFFFF" stroke-opacity=".14"/>
+  <text class="sans" x="108" y="52" font-size="28" font-weight="500" fill="#F2F4F1">Contribuir</text>
+</svg>

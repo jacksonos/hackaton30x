@@ -13,11 +13,11 @@ Python 3.12 · FastAPI · Next.js 15 · TypeScript · Firma Ed25519 (JWS) · Clo
 
 De izquierda a derecha: introducción, historial, constancias emitidas y la vista del prestamista, que verifica la firma en su propio navegador.
 
-## El problema
+<h2><img src="docs/img/secciones/01-problema.svg" alt="El problema" width="100%"></h2>
 
 Quien lleva años enviando plata a su familia, cobrando y ahorrando en belo no existe para un banco del país donde vive. Sin historial local no hay crédito, y esa historia financiera no sirve fuera de la app.
 
-## Qué hace
+<h2><img src="docs/img/secciones/02-que-hace.svg" alt="Qué hace" width="100%"></h2>
 
 Convierte esa actividad en una constancia de hechos, firmada por belo y controlada por la persona.
 
@@ -29,7 +29,7 @@ Convierte esa actividad en una constancia de hechos, firmada por belo y controla
 
 No es un score. La constancia contiene solo hechos calculados de forma determinista, y la decisión de prestar es del prestamista.
 
-## Flujo
+<h2><img src="docs/img/secciones/03-flujo.svg" alt="Flujo" width="100%"></h2>
 
 ```mermaid
 sequenceDiagram
@@ -56,7 +56,7 @@ sequenceDiagram
 
 Caso de prueba: Rosa, venezolana en Lima, lleva 14 meses en belo y envía unos USD 100 cada 15 días a su madre en Caracas. El prestamista de demostración (Cooperativa Andina, ficticia) aplica una regla rotulada como simulación: 12 meses o más y 90% o más de envíos puntuales da pre-aprobación hasta S/ 1.500.
 
-## Garantías
+<h2><img src="docs/img/secciones/04-garantias.svg" alt="Garantías" width="100%"></h2>
 
 - La firma es JWS con EdDSA (Ed25519). El backend firma y el navegador del prestamista verifica con `jose`, sin depender del servidor de la app.
 - Solo se firman los hechos elegidos. Lo que no se elige no entra al token.
@@ -66,7 +66,7 @@ Caso de prueba: Rosa, venezolana en Lima, lleva 14 meses en belo y envía unos U
 - La IA solo propone ids de un catálogo cerrado, que se validan de forma determinista. Una inyección de prompt puede cambiar la selección, no inventar un hecho.
 - Sin clave de IA, o si el proveedor falla, hay un respaldo determinista.
 
-## Correr en local
+<h2><img src="docs/img/secciones/05-local.svg" alt="Correr en local" width="100%"></h2>
 
 Requisitos: Python 3.12 y Node 22.
 
@@ -103,7 +103,7 @@ cd backend && .venv/bin/pytest                    # 48 pruebas
 cd frontend && npm test && npm run lint && npm run build
 ```
 
-## Arquitectura
+<h2><img src="docs/img/secciones/06-arquitectura.svg" alt="Arquitectura" width="100%"></h2>
 
 ```mermaid
 flowchart LR
@@ -161,7 +161,7 @@ pitch/                video del pitch (Remotion y Playwright)
 
 </details>
 
-## API
+<h2><img src="docs/img/secciones/07-api.svg" alt="API" width="100%"></h2>
 
 Documentación interactiva en `/docs` con el backend corriendo.
 
@@ -193,11 +193,11 @@ Los secretos no se commitean: van en el entorno local o en Secret Manager.
 
 </details>
 
-## Deploy
+<h2><img src="docs/img/secciones/08-deploy.svg" alt="Deploy" width="100%"></h2>
 
 Un servicio de Cloud Run por componente, cada uno con su Dockerfile. Los comandos están en [`docs/DEPLOY.md`](docs/DEPLOY.md). El backend corre con `min = max = 1` instancia: las revocaciones viven en una SQLite local y una sola instancia garantiza que todas las requests las vean.
 
-## Reglas del track
+<h2><img src="docs/img/secciones/09-reglas.svg" alt="Reglas del track" width="100%"></h2>
 
 Se cumplen las restricciones del [brief oficial](docs/source/brief_oficial_plata_sin_fronteras.md):
 
@@ -207,7 +207,7 @@ Se cumplen las restricciones del [brief oficial](docs/source/brief_oficial_plata
 - El LLM no es fuente de verdad ni motor de autorización: validación, reglas y permisos son deterministas.
 - El flujo completo se muestra desde el punto de vista de la persona usuaria.
 
-## Contribuir
+<h2><img src="docs/img/secciones/10-contribuir.svg" alt="Contribuir" width="100%"></h2>
 
 - Ramas `tipo/descripcion-corta`; los cambios entran por PR a `main`.
 - Conventional Commits en inglés: `feat(scope): add x`.
