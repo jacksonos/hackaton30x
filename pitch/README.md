@@ -37,7 +37,18 @@ npm run voz -- idea --forzar   # regenerar una escena
 El script avisa si un audio dura más que su escena (se cortaría): acortar el texto o subir `velocidad` en esa escena.
 No reintenta solo: cada llamada consume caracteres del saldo de Sol.
 
-## 3. Render
+## 3. Música y efectos
+
+```bash
+./audio.sh   # descarga la música y genera los efectos → public/musica/, public/sfx/
+```
+
+- Música: «Inspired», Kevin MacLeod (incompetech.com), **CC BY 4.0**: el crédito aparece en el cierre del video.
+- Efectos: sintetizados con ffmpeg en `audio.sh` (propios, sin licencias de terceros).
+- La música baja sola mientras habla la voz (usa `public/voz/duraciones.json`) y los efectos se disparan en los
+  eventos que anota el grabador (`marcas.json` → `eventos`). Volúmenes en `src/Pitch.tsx` (`SFX`, `MUSICA_*`).
+
+## 4. Render
 
 ```bash
 cd pitch && npm install

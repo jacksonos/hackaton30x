@@ -28,6 +28,9 @@ const duracion = (f) =>
   Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", f]).toString());
 
 await fs.mkdir(SALIDA, { recursive: true });
+// Duración real de cada audio: la mezcla la usa para bajar la música mientras habla la voz.
+const ARCHIVO_DUR = path.join(SALIDA, "duraciones.json");
+const duraciones = JSON.parse(await fs.readFile(ARCHIVO_DUR, "utf8").catch(() => "{}"));
 const sol = new Sol({ timeoutMs: 60000, maxRetries: 0 });
 
 for (const e of escenas) {
@@ -35,13 +38,14 @@ for (const e of escenas) {
   const destino = path.join(SALIDA, `${e.id}.mp3`);
   const existe = await fs.access(destino).then(() => true, () => false);
   if (existe && !forzar) {
+    duraciones[e.id] = Number(duracion(destino).toFixed(2));
     console.log(`= ${e.id}: ya existe (usa --forzar para regenerar)`);
     continue;
   }
   const tmp = `${destino}.parcial`;
   try {
     const audio = await sol.speech.stream({
-      text: e.voz,
+      text: e.voz_tts ?? e.voz, // voz_tts: cómo se pronuncia (p. ej. «Pep O-Es»); voz: lo que dice el subtítulo
       voice_id: voz_id,
       speed: e.velocidad ?? 1.0,
       output_format: "mp3",
@@ -56,5 +60,7 @@ for (const e of escenas) {
   }
   const d = duracion(destino);
   const margen = e.segundos - d;
+  duraciones[e.id] = Number(d.toFixed(2));
   console.log(`${margen < 0.3 ? "⚠" : "✓"} ${e.id}: ${d.toFixed(1)} s de ${e.segundos} s${margen < 0.3 ? " → se corta: acortar texto o subir velocidad" : ""}`);
 }
+await fs.writeFile(ARCHIVO_DUR, JSON.stringify(duraciones, null, 2));

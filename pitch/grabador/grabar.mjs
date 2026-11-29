@@ -35,7 +35,15 @@ const t0Rosa = Date.now();
 const ent = await entCtx.newPage();
 const t0Ent = Date.now();
 
-const marcas = { rosa: {}, entidad: {} };
+const marcas = { rosa: {}, entidad: {}, eventos: [] };
+// Momento exacto de cada evento sonoro, en segundos dentro del video indicado (para sincronizar efectos).
+const ev = (nombre, video = "rosa") =>
+  marcas.eventos.push({ nombre, video, t: (Date.now() - (video === "rosa" ? t0Rosa : t0Ent)) / 1000 });
+const tocar = async (loc, video = "rosa") => {
+  await loc.waitFor();
+  ev("tap", video);
+  await loc.click();
+};
 const suave = (p, y) => p.evaluate((y) => window.scrollTo({ top: y, behavior: "smooth" }), y);
 const alFondo = (p) => p.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "smooth" }));
 
@@ -61,10 +69,10 @@ let jws = "";
 
 await escena("entrada", async () => {
   await pausa(1200);
-  await rosa.getByText("Tus envíos valen").click();
+  await tocar(rosa.getByText("Tus envíos valen"));
   await rosa.getByRole("link", { name: "Ver mi historial" }).waitFor();
   await pausa(2200);
-  await rosa.getByRole("link", { name: "Ver mi historial" }).click();
+  await tocar(rosa.getByRole("link", { name: "Ver mi historial" }));
   await rosa.getByText("Tus envíos mes a mes").waitFor();
   await pausa(2000);
   await suave(rosa, 420);
@@ -74,13 +82,15 @@ await escena("entrada", async () => {
 });
 
 await escena("seleccion", async () => {
-  await rosa.getByRole("link", { name: "Compartir mi historial" }).click();
+  await tocar(rosa.getByRole("link", { name: "Compartir mi historial" }));
   const caja = rosa.locator("textarea");
   await caja.waitFor();
   await pausa(600);
+  ev("tecleo_inicio");
   await caja.pressSequentially("Solo quiero mostrar que pago puntual y desde cuándo", { delay: 35 });
+  ev("tecleo_fin");
   const seleccion = rosa.waitForResponse((r) => r.url().includes("/seleccion"));
-  await rosa.getByRole("button", { name: /Preparar selección/ }).click();
+  await tocar(rosa.getByRole("button", { name: /Preparar selección/ }));
   await seleccion;
   await pausa(900);
   await suave(rosa, 380);
@@ -90,6 +100,7 @@ await escena("seleccion", async () => {
   const corredor = rosa.locator("label", { hasText: "Corredor" });
   if (!(await corredor.locator("input").isChecked())) {
     const aviso = rosa.waitForResponse((r) => r.url().includes("/privacidad"), { timeout: 20000 });
+    ev("toggle");
     await corredor.click();
     await aviso;
   }
@@ -98,15 +109,17 @@ await escena("seleccion", async () => {
   await pausa(4500);
   await corredor.scrollIntoViewIfNeeded();
   await pausa(500);
+  ev("toggle");
   await corredor.click();
   await pausa(1800);
 });
 
 await escena("emision", async () => {
   const emitida = rosa.waitForResponse((r) => r.url().endsWith("/constancias") && r.request().method() === "POST");
-  await rosa.getByRole("button", { name: "Emitir constancia" }).click();
+  await tocar(rosa.getByRole("button", { name: "Emitir constancia" }));
   jws = (await (await emitida).json()).jws;
   await rosa.locator("article.imprimible").waitFor();
+  ev("emitida");
   await pausa(2500);
   await suave(rosa, 500);
   await pausa(2200);
@@ -118,14 +131,19 @@ await escena("emision", async () => {
 await escena(
   "verificacion",
   async () => {
+    const aviso = rosa
+      .getByText("Tu constancia acaba de ser verificada")
+      .waitFor({ timeout: 20000 })
+      .then(() => ev("aviso"));
     await ent.goto(`${APP}/verificar#${jws}`);
     await ent.getByText(/Firma de belo válida/).waitFor({ timeout: 20000 });
+    ev("verificada", "entidad");
     await pausa(3500);
     await suave(ent, 700);
     await pausa(3000);
     await alFondo(ent);
     // Rosa consulta cada 3 s: el aviso (5 s) llega solo; la línea de estado queda fija.
-    await rosa.getByText(/verificada \d+ (vez|veces)/).waitFor({ timeout: 10000 });
+    await aviso;
   },
   true,
 );
@@ -133,15 +151,16 @@ await escena(
 await escena(
   "revocacion",
   async () => {
-    await rosa.getByRole("link", { name: /Ver mis constancias/ }).click();
+    await tocar(rosa.getByRole("link", { name: /Ver mis constancias/ }));
     await rosa.getByRole("button", { name: "Revocar" }).first().waitFor();
     await pausa(1800);
-    await rosa.getByRole("button", { name: "Revocar" }).first().click();
+    await tocar(rosa.getByRole("button", { name: "Revocar" }).first());
     await rosa.getByText("Revocada").first().waitFor();
     await pausa(800);
     await suave(ent, 0);
-    await ent.getByRole("button", { name: "Volver a verificar" }).click();
+    await tocar(ent.getByRole("button", { name: "Volver a verificar" }), "entidad");
     await ent.getByText(/revocada por la persona titular/).waitFor();
+    ev("revocada", "entidad");
     await suave(ent, 0);
   },
   true,

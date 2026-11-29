@@ -2,3 +2,5 @@ node_modules
 out/
 public/clips/
 public/voz/
+public/musica/
+public/sfx/

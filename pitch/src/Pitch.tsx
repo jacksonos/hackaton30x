@@ -10,7 +10,9 @@ const {fontFamily} = loadFont('normal', {weights: ['400', '600', '800'], subsets
 
 const C = {bg: '#161616', card: '#262626', border: '#3a3a3a', mint: '#2ef5b4', muted: '#a3a3a3', amber: '#fcd34d', red: '#ef4444'};
 type Escena = (typeof data.escenas)[number];
-type Marcas = {rosa?: Record<string, number>; entidad?: Record<string, number>};
+type Evento = {nombre: string; video: 'rosa' | 'entidad'; t: number};
+type Marcas = {rosa?: Record<string, number>; entidad?: Record<string, number>; eventos?: Evento[]};
+type Duraciones = Record<string, number>;
 
 const has = (p: string) => getStaticFiles().some((f) => f.name === p);
 
@@ -173,6 +175,7 @@ const Cierre = () => (
     <Reveal d={30}><div style={{fontSize: 52, color: C.mint, fontWeight: 600}}>Tu historia financiera viaja contigo.</div></Reveal>
     {data.equipo && <Reveal d={50}><div style={{fontSize: 36, fontWeight: 600}}>{data.equipo}</div></Reveal>}
     <Reveal d={60}><div style={{fontSize: 30, color: C.muted}}>Hackatón belo · Plata sin fronteras</div></Reveal>
+    {has(data.musica.archivo) && <Reveal d={70}><div style={{fontSize: 20, color: C.muted, opacity: 0.7}}>{data.musica.credito}</div></Reveal>}
   </Center>
 );
 
@@ -206,14 +209,80 @@ const Demo: React.FC<{id: string; marcas: Marcas}> = ({id, marcas}) => {
   );
 };
 
+/* ---------- banda sonora ---------- */
+// Efecto y volumen por evento grabado (ver grabador/grabar.mjs) y por momento de las escenas de título.
+const SFX: Record<string, [string, number]> = {
+  tap: ['click', 0.35], toggle: ['toggle', 0.45], emitida: ['emitir', 0.5], verificada: ['exito', 0.5],
+  aviso: ['aviso', 0.75], revocada: ['error', 0.45],
+};
+const MUSICA_ALTA = 0.22; // en las pausas de la voz
+const MUSICA_BAJA = 0.06; // mientras habla la voz
+const RAMPA = 0.4; // segundos para subir o bajar la música
+
+const BandaSonora: React.FC<{marcas: Marcas; dur: Duraciones}> = ({marcas, dur}) => {
+  const {fps, durationInFrames} = useVideoConfig();
+  const total = durationInFrames / fps;
+  const inicios: Record<string, number> = {};
+  let acc = 0;
+  for (const e of data.escenas) { inicios[e.id] = acc; acc += e.segundos; }
+  const voz = data.escenas.filter((e) => dur[e.id]).map((e) => [inicios[e.id], inicios[e.id] + dur[e.id]]);
+
+  // Segundo del video grabado → segundo del pitch (solo si cae dentro de una escena demo que lo muestra).
+  const aPitch = (video: 'rosa' | 'entidad', t: number) => {
+    for (const e of data.escenas) {
+      const m = marcas[video]?.[e.id];
+      if (e.tipo === 'demo' && m !== undefined && t >= m && t < m + e.segundos) return inicios[e.id] + (t - m);
+    }
+    return null;
+  };
+
+  const sonidos: {archivo: string; vol: number; t: number}[] = [];
+  data.escenas.slice(1).forEach((e) => sonidos.push({archivo: 'whoosh', vol: 0.22, t: inicios[e.id] - 0.2}));
+  sonidos.push({archivo: 'sello', vol: 0.6, t: inicios.problema + 255 / fps});
+  const evs = marcas.eventos ?? [];
+  for (const ev of evs) {
+    const t = aPitch(ev.video, ev.t);
+    if (t !== null && SFX[ev.nombre]) sonidos.push({archivo: SFX[ev.nombre][0], vol: SFX[ev.nombre][1], t});
+  }
+  const ini = evs.find((e) => e.nombre === 'tecleo_inicio');
+  const fin = evs.find((e) => e.nombre === 'tecleo_fin');
+  if (ini && fin) {
+    for (let k = 0, x = ini.t; x < fin.t; k++, x += 0.07 + ((k * 37) % 5) * 0.006) { // tecleo con leve irregularidad
+      const t = aPitch('rosa', x);
+      if (t !== null) sonidos.push({archivo: 'tecla', vol: 0.18, t});
+    }
+  }
+
+  const volumenMusica = (f: number) => {
+    const t = f / fps;
+    const distancia = Math.min(...voz.map(([a, b]) => (t < a ? a - t : t > b ? t - b : 0)), Infinity);
+    const base = MUSICA_BAJA + (MUSICA_ALTA - MUSICA_BAJA) * Math.min(1, distancia / RAMPA);
+    const entrada = Math.min(1, t / 1.5);
+    const salida = Math.min(1, (total - t) / 3);
+    return base * entrada * Math.max(0, salida);
+  };
+
+  return (
+    <>
+      {has(data.musica.archivo) && <Audio src={staticFile(data.musica.archivo)} volume={volumenMusica} />}
+      {sonidos.filter((x) => x.t >= 0 && has(`sfx/${x.archivo}.wav`)).map((x, i) => (
+        <Sequence key={i} from={Math.round(x.t * fps)} durationInFrames={fps * 2} layout="none">
+          <Audio src={staticFile(`sfx/${x.archivo}.wav`)} volume={x.vol} />
+        </Sequence>
+      ))}
+    </>
+  );
+};
+
 /* ---------- root ---------- */
 export const Pitch: React.FC = () => {
   const [marcas, setMarcas] = useState<Marcas | null>(null);
+  const [dur, setDur] = useState<Duraciones>({});
   const [h] = useState(() => delayRender('marcas'));
   useEffect(() => {
-    (has('clips/marcas.json') ? fetch(staticFile('clips/marcas.json')).then((r) => r.json()) : Promise.resolve({}))
-      .catch(() => ({}))
-      .then((m) => { setMarcas(m); continueRender(h); });
+    const json = (p: string) => (has(p) ? fetch(staticFile(p)).then((r) => r.json()).catch(() => ({})) : Promise.resolve({}));
+    Promise.all([json('clips/marcas.json'), json('voz/duraciones.json')])
+      .then(([m, d]) => { setMarcas(m); setDur(d); continueRender(h); });
   }, [h]);
   if (!marcas) return null;
 
@@ -234,6 +303,7 @@ export const Pitch: React.FC = () => {
           </Sequence>
         );
       })}
+      <BandaSonora marcas={marcas} dur={dur} />
       <div style={{position: 'absolute', top: 40, right: 60, background: C.amber, color: '#1a1a1a', fontSize: 22, fontWeight: 600, padding: '8px 20px', borderRadius: 999}}>
         Datos simulados · demo
       </div>

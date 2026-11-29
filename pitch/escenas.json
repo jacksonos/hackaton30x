@@ -2,7 +2,7 @@
   "fps": 30,
   "ancho": 1920,
   "alto": 1080,
-  "equipo": "",
+  "equipo": "PepOS",
   "voz_id": "v_el32_v10",
   "escenas": [
     {
@@ -40,7 +40,7 @@
       "id": "verificacion",
       "tipo": "demo",
       "segundos": 16,
-      "voz": "La entidad escanea el QR y comprueba la firma en su navegador, sin llamar a belo. Y en ese momento, Rosa recibe el aviso: alguien verificó su constancia."
+      "voz": "La entidad escanea el QR y, al instante, Rosa recibe el aviso: alguien verificó su constancia. La firma se comprueba en el navegador, sin llamar a belo."
     },
     {
       "id": "revocacion",
@@ -58,7 +58,12 @@
       "id": "cierre",
       "tipo": "titulo",
       "segundos": 9,
-      "voz": "Historial sin fronteras. Tu historia financiera viaja contigo."
+      "voz": "Historial sin fronteras. Tu historia financiera viaja contigo. Un proyecto de PepOS.",
+      "voz_tts": "Historial sin fronteras. Tu historia financiera viaja contigo. Un proyecto de Pep O Es."
     }
-  ]
+  ],
+  "musica": {
+    "archivo": "musica/inspired.mp3",
+    "credito": "Música: “Inspired” – Kevin MacLeod (incompetech.com) · CC BY 4.0"
+  }
 }
