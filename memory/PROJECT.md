@@ -23,8 +23,10 @@ Brief oficial: `docs/source/brief_oficial_plata_sin_fronteras.md`. Contexto de n
 - Diseño: `docs/superpowers/specs/2026-11-27-historial-sin-fronteras-design.md`
 - Plan: `docs/superpowers/plans/2026-11-27-historial-sin-fronteras.md`
 - Trabajo: issues #4 (Task 0, en equipo) → #5 Dev 1 · #6 Dev 2 · #7 Dev 3 → #8 ensayo de demo.
-- Avance (2026-11-28, rama `feat/historial-sin-fronteras`, sin PR aún): Tasks **0–7 y 9 hechas** y probadas en local (pytest 37, vitest 17, flujo completo verificado en navegador a 375 px). **Faltan** Task 8 (deploy Cloud Run, requiere `gcloud`/proyecto GCP) y Task 10 (ensayo con celular ajeno, video de respaldo, docs finales).
-- Sin verificar: IA con `ANTHROPIC_API_KEY` real (solo cliente falso + fallbacks); escaneo del QR desde celular real; deploy.
+- Avance (2026-11-29, todo en `main`, PRs #10–#16): Tasks **0–7 y 9 hechas**, más UI estilo app de belo, constancia formal con PDF, IA con Groq/OpenRouter (D-004), asesoría de privacidad con IA, «Mis constancias» con verificaciones y aviso en vivo, línea de tiempo. pytest 48, vitest 17. Imágenes Docker de `main` probadas de punta a punta. Video del pitch (2 min, voz Sol, música CC BY) en `pitch/` → render local `pitch/out/pitch.mp4` (no se commitea).
+- **Siguiente:** deploy en Cloud Run (#6) a cargo de un colega, siguiendo `docs/DEPLOY.md` (requiere proyecto GCP con facturación + key de Groq). Luego Task 10 (#8): ensayo con celular ajeno.
+- Sin verificar: deploy; escaneo del QR desde celular real (en local se verificó con navegador headless).
+- Repo **privado**: el brief §05 pide repositorio público (pendiente de decisión del equipo).
 - Arquitectura viva: `memory/ARCHITECTURE.md`.
 
 Descartadas tras crítica e investigación (2026-11-27): Pacto de Ulises (contradice «seguridad sin fricción»), Ruta inteligente (obvia), Primer envío por voz (Félix Pago ya lo hace), Contra-guion, Rayos X de comisiones, Remesa explicada al receptor, Retiro justo.
