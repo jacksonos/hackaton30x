@@ -139,3 +139,9 @@ def test_prioridad_de_proveedores(monkeypatch):
     assert "groq" in _cliente(None)._url
     monkeypatch.delenv("GROQ_API_KEY")
     assert "openrouter" in _cliente(None)._url
+
+
+def test_coach_envia_unidades_a_la_ia():
+    c = falso(texto="ok")
+    coach(hechos_rosa, cliente=c)
+    assert "15 días entre envíos" in c.messages.llamadas[0]["messages"][0]["content"]

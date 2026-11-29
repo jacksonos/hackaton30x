@@ -31,7 +31,7 @@ SISTEMA_SELECCION = (
 
 # Proveedores con API compatible con OpenAI: (variable de la clave, URL, variable del modelo, modelo por defecto).
 COMPATIBLES = [
-    ("GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions", "GROQ_MODEL", "llama-3.3-70b-versatile"),
+    ("GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions", "GROQ_MODEL", "openai/gpt-oss-120b"),
     ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_MODEL", "openrouter/free"),
 ]
 
@@ -145,11 +145,22 @@ def _fallback_coach(hechos: list[Hecho]) -> CoachOut:
     return CoachOut(texto=texto, fuente="fallback")
 
 
+# Unidades para que el LLM no malinterprete números sueltos (p. ej. «15» = cada 15 días, no 15 por mes).
+UNIDADES = {
+    "antiguedad_meses": " meses",
+    "frecuencia_envio_dias": " días entre envíos (mediana)",
+    "regularidad_pct": "% de envíos puntuales",
+    "meses_con_ingresos": " meses",
+    "monto_promedio_envio_usd": " USD",
+    "saldo_promedio_usd": " USD",
+}
+
+
 def coach(hechos: list[Hecho], cliente=None) -> CoachOut:
     c = _cliente(cliente)
     if c is None:
         return _fallback_coach(hechos)
-    datos = "\n".join(f"- {h.etiqueta}: {h.valor}" for h in hechos)
+    datos = "\n".join(f"- {h.etiqueta}: {h.valor}{UNIDADES.get(h.id, '')}" for h in hechos)
     try:
         resp = c.messages.create(
             model=_modelo(),
