@@ -1,9 +1,13 @@
 """IA con fallback determinista. La IA nunca escribe nada que vaya dentro del token firmado:
 solo propone ids del catálogo (validados) y texto explicativo que se muestra a la persona."""
+import json
 import logging
 import os
+import re
+from types import SimpleNamespace
 
 import anthropic
+import httpx
 
 from app.modelos import CoachOut, Hecho, SeleccionOut
 
@@ -25,12 +29,53 @@ SISTEMA_SELECCION = (
 )
 
 
+# Proveedores con API compatible con OpenAI: (variable de la clave, URL, variable del modelo, modelo por defecto).
+COMPATIBLES = [
+    ("GROQ_API_KEY", "https://api.groq.com/openai/v1/chat/completions", "GROQ_MODEL", "llama-3.3-70b-versatile"),
+    ("OPENROUTER_API_KEY", "https://openrouter.ai/api/v1/chat/completions", "OPENROUTER_MODEL", "openrouter/free"),
+]
+
+
+class _CompatibleOpenAI:
+    """Expone `messages.create` (forma del SDK de Anthropic) sobre una API compatible con OpenAI
+    (Groq, OpenRouter), para que seleccionar/coach y sus validaciones no cambien."""
+
+    def __init__(self, url: str, clave: str, modelo: str, http: httpx.Client | None = None):
+        self.messages = self
+        self._url, self._clave, self._modelo = url, clave, modelo
+        # ponytail: 15 s porque los modelos gratis son más lentos; si cuelga la demo, bajarlo.
+        self._http = http or httpx.Client(timeout=15)
+
+    def create(self, *, system, messages, max_tokens, tools=None, tool_choice=None, **_):
+        cuerpo = {"model": self._modelo, "max_tokens": max_tokens,
+                  "messages": [{"role": "system", "content": system}, *messages]}
+        if tools:
+            cuerpo["tools"] = [{"type": "function", "function": {
+                "name": t["name"], "description": t["description"], "parameters": t["input_schema"]}} for t in tools]
+            cuerpo["tool_choice"] = {"type": "function", "function": {"name": tool_choice["name"]}}
+        r = self._http.post(self._url, headers={"Authorization": f"Bearer {self._clave}"}, json=cuerpo)
+        r.raise_for_status()
+        msg = r.json()["choices"][0]["message"]
+        bloques = [SimpleNamespace(type="tool_use", name=c["function"]["name"], input=json.loads(c["function"]["arguments"]))
+                   for c in msg.get("tool_calls") or []]
+        texto = msg.get("content") or ""
+        if tools and not bloques and (m := re.search(r"\{.*\}", texto, re.S)):
+            # Algunos modelos gratis responden el JSON como texto en vez de usar la herramienta.
+            bloques.append(SimpleNamespace(type="tool_use", name=tools[0]["name"], input=json.loads(m.group())))
+        elif texto:
+            bloques.append(SimpleNamespace(type="text", text=texto))
+        return SimpleNamespace(content=bloques)
+
+
 def _cliente(cliente):
     if cliente is not None:
         return cliente
-    if not os.environ.get("ANTHROPIC_API_KEY"):
-        return None
-    return anthropic.Anthropic(timeout=8, max_retries=0)
+    if os.environ.get("ANTHROPIC_API_KEY"):
+        return anthropic.Anthropic(timeout=8, max_retries=0)
+    for var_clave, url, var_modelo, modelo in COMPATIBLES:
+        if clave := os.environ.get(var_clave):
+            return _CompatibleOpenAI(url, clave, os.environ.get(var_modelo, modelo))
+    return None
 
 
 def _modelo() -> str:

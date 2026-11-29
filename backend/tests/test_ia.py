@@ -1,3 +1,4 @@
+import json
 from datetime import date
 from types import SimpleNamespace
 
@@ -65,6 +66,8 @@ def test_seleccion_no_envia_valores_a_la_ia():
 
 def test_seleccion_sin_cliente_ni_clave_usa_fallback(monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
     assert seleccionar("x", hechos_rosa).fuente == "fallback"
 
 
@@ -88,8 +91,51 @@ def test_coach_fallback_con_pocos_hechos():
 
 def test_api_coach_y_seleccion_sin_clave(client, monkeypatch):
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
     assert client.post("/personas/rosa/coach").json()["fuente"] == "fallback"
     r = client.post("/personas/rosa/seleccion", json={"texto": "quiero mostrar que pago puntual"})
     assert r.status_code == 200 and r.json()["fuente"] == "fallback"
     assert client.post("/personas/nadie/coach").status_code == 404
     assert client.post("/personas/nadie/seleccion", json={"texto": "x"}).status_code == 404
+
+
+def _openrouter(respuesta):
+    import httpx
+    from app.ia import _CompatibleOpenAI
+    pedidos = []
+
+    def manejar(req):
+        pedidos.append(json.loads(req.content))
+        return httpx.Response(200, json={"choices": [{"message": respuesta}]})
+
+    return _CompatibleOpenAI("https://x/v1/chat/completions", "k", "modelo/free", http=httpx.Client(transport=httpx.MockTransport(manejar))), pedidos
+
+
+def test_openrouter_traduce_herramienta_y_valida_ids():
+    args = json.dumps({"incluir": ["regularidad_pct", "inventado"], "explicacion": "ok"})
+    c, pedidos = _openrouter({"tool_calls": [{"function": {"name": "seleccionar_hechos", "arguments": args}}]})
+    out = seleccionar("solo puntualidad", hechos_rosa, cliente=c)
+    assert out.incluir == ["regularidad_pct"] and out.fuente == "ia"
+    assert pedidos[0]["model"] == "modelo/free" and pedidos[0]["messages"][0]["role"] == "system"
+    assert pedidos[0]["tool_choice"]["function"]["name"] == "seleccionar_hechos"
+
+
+def test_openrouter_json_en_texto_y_coach():
+    c, _ = _openrouter({"content": 'Claro: {"incluir": ["antiguedad_meses"], "explicacion": "x"}'})
+    assert seleccionar("antigüedad", hechos_rosa, cliente=c).incluir == ["antiguedad_meses"]
+    c, _ = _openrouter({"content": "Tu historial es constante."})
+    assert coach(hechos_rosa, cliente=c).texto == "Tu historial es constante."
+
+
+def test_prioridad_de_proveedores(monkeypatch):
+    import anthropic
+    from app.ia import _cliente
+    monkeypatch.setenv("OPENROUTER_API_KEY", "k")
+    monkeypatch.setenv("GROQ_API_KEY", "k")
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "k")
+    assert isinstance(_cliente(None), anthropic.Anthropic)
+    monkeypatch.delenv("ANTHROPIC_API_KEY")
+    assert "groq" in _cliente(None)._url
+    monkeypatch.delenv("GROQ_API_KEY")
+    assert "openrouter" in _cliente(None)._url
