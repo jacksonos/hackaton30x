@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { QRCodeSVG } from "qrcode.react";
+import { decodeJwt } from "jose";
 import { Suspense, useEffect, useState } from "react";
 import { BarraAccion, Boton, Chip, Encabezado, ICONO_HECHO, Tarjeta } from "@/components/belo";
+import { Constancia, descargarPdf } from "@/components/Constancia";
 import { emitir, listarPersonas, obtenerHechos, pedirSeleccion, revocar } from "@/lib/api";
 import { formatearHecho } from "@/lib/formato";
-import type { EmitirOut, Hecho, SeleccionOut } from "@/lib/tipos";
+import type { EmitirOut, Hecho, Payload, SeleccionOut } from "@/lib/tipos";
 
 const SUGERENCIAS = [
   "Quiero mostrar que pago puntual, pero no cuánto mando",
@@ -101,21 +102,12 @@ function Compartir() {
           </Tarjeta>
         ) : (
           <>
-            <div className="emitir rounded-3xl bg-gradient-to-br from-violet-300 via-sky-200 to-emerald-200 p-5 text-neutral-900 shadow-xl">
-              <div className="flex items-center justify-between">
-                <span className="rounded-full bg-white/80 px-3 py-1 text-sm font-medium">✓ Firmada por belo</span>
-                <span className="text-xl font-bold text-white">belo</span>
-              </div>
-              <div className="mt-4 flex justify-center rounded-2xl bg-white p-4">
-                <QRCodeSVG value={enlace} size={220} level="L" />
-              </div>
-              <p className="mt-3 text-center text-sm font-medium">
-                {elegidos.length} datos · Vence el {new Date(constancia.exp * 1000).toLocaleDateString("es-PE", { dateStyle: "long" })}
-              </p>
-            </div>
-            <p className="aparecer mt-4 text-center text-tenue">Muéstrale este QR al prestamista o envíale el enlace.</p>
+            <p className="aparecer mb-4 flex items-center gap-2 text-menta">✓ Firmada por belo · lista para presentar</p>
+            <Constancia className="emitir" payload={decodeJwt(constancia.jws) as unknown as Payload} enlace={enlace} />
+            <p className="aparecer mt-4 text-center text-tenue">Preséntala en tu banco, cooperativa o caja: impresa, en PDF o con el enlace.</p>
             <div className="mt-5 space-y-3">
-              <Boton onClick={copiar}>{copiado ? "¡Enlace copiado!" : "Copiar enlace"}</Boton>
+              <Boton onClick={() => descargarPdf(constancia.jti)}>Descargar PDF</Boton>
+              <Boton secundario onClick={copiar}>{copiado ? "¡Enlace copiado!" : "Copiar enlace"}</Boton>
               <Boton secundario onClick={revocarConstancia} disabled={ocupado} className="border-red-500/60 text-red-400">
                 Revocar constancia
               </Boton>

@@ -36,3 +36,16 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .aparecer, .emitir { animation: none; }
 }
+
+/* «Descargar PDF» = imprimir solo la constancia (Guardar como PDF del navegador). */
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff; }
+  body * { visibility: hidden; }
+  .imprimible, .imprimible * { visibility: visible; }
+  .imprimible {
+    position: absolute; top: 0; left: 0; width: 100%;
+    box-shadow: none; animation: none;
+    print-color-adjust: exact; -webkit-print-color-adjust: exact;
+  }
+}

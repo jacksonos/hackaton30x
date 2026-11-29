@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { formatearHecho } from "@/lib/formato";
+import { Constancia, descargarPdf } from "@/components/Constancia";
 import { evaluarPreaprobacion } from "@/lib/preaprobacion";
 import type { Hecho } from "@/lib/tipos";
 import { verificarConstancia, type ResultadoVerificacion } from "@/lib/verificar";
@@ -56,8 +56,6 @@ const ETIQUETA_REQUERIDO: Record<string, string> = {
   regularidad_pct: "envíos puntuales",
 };
 
-const fecha = (seg: number) => new Date(seg * 1000).toLocaleDateString("es-PE", { dateStyle: "long" });
-
 export default function Verificar() {
   const [estado, setEstado] = useState<Estado>({ fase: "cargando" });
 
@@ -111,28 +109,13 @@ function Resultado({ r }: { r: ResultadoVerificacion }) {
         <span>{b.texto.replace(/^[✓✗]\s*/, "")}</span>
       </div>
 
-      {p && (
+      {p && r.firma === "valida" && (
         <>
-          <section className="space-y-1 rounded-2xl bg-white p-4">
-            <h2 className="font-semibold">Titular</h2>
-            <p>{p.titular.nombre}</p>
-            <p>{p.titular.documento}</p>
-            <p className="text-sm text-neutral-500">Coteje estos datos con la persona presente.</p>
-          </section>
-
-          <section className="space-y-1 px-1 text-sm text-neutral-600">
-            <p>Emisor: {p.iss}</p>
-            <p>Emitida: {fecha(p.iat)} · Vence: {fecha(p.exp)}</p>
-          </section>
-
-          <section className="rounded-2xl bg-white p-4">
-            <h2 className="font-semibold">Hechos compartidos</h2>
-            <ul className="list-inside list-disc">
-              {hechos.map((h) => (
-                <li key={h.id}>{formatearHecho(h)}</li>
-              ))}
-            </ul>
-          </section>
+          <p className="px-1 text-sm text-neutral-500">Coteje el nombre y el documento con la persona presente.</p>
+          <Constancia payload={p} enlace={window.location.href} />
+          <button onClick={() => descargarPdf(p.jti)} className="rounded-full bg-neutral-900 px-4 py-2 text-sm font-medium text-white">
+            Descargar PDF
+          </button>
 
           <section className="rounded-2xl border-2 border-dashed border-neutral-300 p-4">
             <h2 className="font-semibold">Simulación de Cooperativa Andina (no es de belo)</h2>
