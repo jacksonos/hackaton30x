@@ -33,3 +33,10 @@ Formato:
 - Decidido por: Michel (ratificar con el equipo)
 - Decisión: backend FastAPI (Python 3.12) + frontend Next.js; constancia JWS Ed25519; Claude API para la IA; deploy en GCP Cloud Run. Demo en vivo.
 - Motivo: separa trabajo backend/frontend entre 3 devs; firma real verificable de punta a punta en 2 días.
+
+## D-004 — Proveedores de IA gratuitos
+- Fecha: 2026-11-29
+- Decidido por: Michel (sesión con Claude Code; ratificar con el equipo)
+- Decisión: además de la Claude API, el backend acepta Groq y OpenRouter (modelos gratuitos) por variable de entorno. Prioridad: Anthropic > Groq > OpenRouter; sin clave, fallback determinista.
+- Motivo: no se cuenta con API key de Anthropic; la demo necesita IA real para el paso de selección en lenguaje natural.
+- Reemplaza: D-003 solo en «Claude API para la IA» (el resto de D-003 sigue vigente).

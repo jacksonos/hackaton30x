@@ -10,7 +10,7 @@ Mapa de lo que **realmente existe** en el repo. El diseño original está en `do
 |---|---|---|---|---|
 | Backend «belo» simulado | `backend/` | FastAPI · Python 3.12 · PyJWT (EdDSA) · SQLite | Cloud Run `backend` (min=max=1) | implementado local (Tasks 1–4, 7); sin deploy |
 | Frontend persona + prestamista | `frontend/` | Next.js 15 · TS · Tailwind · `jose` | Cloud Run `frontend` | implementado local (Tasks 5, 6, 9); sin deploy |
-| IA | `backend/app/ia.py` | Claude API (`ANTHROPIC_MODEL`, default `claude-sonnet-5-5`) | — | implementado (Task 7); con fallback si falta `ANTHROPIC_API_KEY`; probado solo con cliente falso |
+| IA | `backend/app/ia.py` | Claude API, Groq u OpenRouter (D-004); `ANTHROPIC_MODEL` default `claude-sonnet-5-5` | — | implementado (Task 7); con fallback si falta `ANTHROPIC_API_KEY`; probado solo con cliente falso |
 
 ## URLs
 
@@ -23,8 +23,8 @@ Mapa de lo que **realmente existe** en el repo. El diseño original está en `do
 
 | Servicio | Variable | Origen |
 |---|---|---|
-| backend | `SIGNING_KEY_PEM`, `ANTHROPIC_API_KEY` | Secret Manager |
-| backend | `ISSUER_URL`, `FRONTEND_ORIGIN`, `ANTHROPIC_MODEL`, `DB_PATH` | env de Cloud Run |
+| backend | `SIGNING_KEY_PEM`, `ANTHROPIC_API_KEY` \| `GROQ_API_KEY` \| `OPENROUTER_API_KEY` (la primera presente) | Secret Manager |
+| backend | `ISSUER_URL`, `FRONTEND_ORIGIN`, `ANTHROPIC_MODEL`, `GROQ_MODEL`, `OPENROUTER_MODEL`, `DB_PATH` | env de Cloud Run |
 | frontend | `NEXT_PUBLIC_API_URL`, `NEXT_PUBLIC_TRUSTED_ISSUERS` | build args |
 
 ## Contrato de API
@@ -66,3 +66,4 @@ _Formato: `- AAAA-MM-DD · qué cambió · por qué · PR #n`_
 - 2026-11-28 · IA: timeout 8 s sin reintentos; texto libre cortado a 500 caracteres · demo no debe colgarse · ídem
 - 2026-11-29 · Vistas de la persona con el lenguaje visual de la app de belo (oscuro, acento menta) y entrada desde un Home y una hoja de atajos simulados; se quita el selector de persona · la función se presenta como integrable en la app; reemplaza «solo tema claro» (el prestamista sigue en claro) · rama `feat/belo-ui`
 - 2026-11-29 · La constancia se muestra como documento formal (folio derivado del `jti`, «A quien corresponda», QR) igual para la persona y la entidad, con «Descargar PDF» vía impresión del navegador; `/verificar` solo muestra el documento si la firma es válida · el diseño la trataba como constancia en papel y la UI no lo transmitía; un documento con aspecto oficial no debe mostrarse si la firma falla · rama `feat/belo-ui`
+- 2026-11-29 · IA también por Groq u OpenRouter (modelos gratuitos) con un adaptador compatible con OpenAI en `ia.py`; prioridad Anthropic > Groq > OpenRouter; timeout 15 s para estos · el equipo no cuenta con API key de Anthropic (D-004) · rama `feat/openrouter`
