@@ -7,7 +7,8 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.constancias import emitir, estado, jwks, revocar
 from app.hechos import calcular_hechos
-from app.modelos import EmitirIn, EmitirOut, EstadoOut
+from app.ia import coach, seleccionar
+from app.modelos import CoachOut, EmitirIn, EmitirOut, EstadoOut, SeleccionIn, SeleccionOut
 from app.personas import cargar_persona, listar_personas
 
 app = FastAPI(title="belo simulado — Historial sin fronteras")
@@ -36,6 +37,23 @@ def hechos(persona_id: str) -> dict:
     if persona is None:
         raise HTTPException(status_code=404, detail="Persona no encontrada")
     return {"hechos": calcular_hechos(persona, date.today()), "datos_simulados": True}
+
+
+def _hechos_de(persona_id: str):
+    persona = cargar_persona(persona_id)
+    if persona is None:
+        raise HTTPException(status_code=404, detail="Persona no encontrada")
+    return calcular_hechos(persona, date.today())
+
+
+@app.post("/personas/{persona_id}/coach")
+def coach_persona(persona_id: str) -> CoachOut:
+    return coach(_hechos_de(persona_id))
+
+
+@app.post("/personas/{persona_id}/seleccion")
+def seleccion_persona(persona_id: str, body: SeleccionIn) -> SeleccionOut:
+    return seleccionar(body.texto, _hechos_de(persona_id))
 
 
 @app.post("/constancias")
