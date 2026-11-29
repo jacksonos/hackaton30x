@@ -27,11 +27,12 @@ gcloud services enable run.googleapis.com cloudbuild.googleapis.com \
 ```bash
 # Clave Ed25519 de DEMO (PKCS8 PEM, equivalente a backend/scripts/generar_clave.py)
 openssl genpkey -algorithm ed25519 | gcloud secrets create signing-key-pem --data-file=-
-# API key de Anthropic (no queda en el historial de la shell)
-read -rs KEY && printf '%s' "$KEY" | gcloud secrets create anthropic-api-key --data-file=- && unset KEY
+# API key de IA (no queda en el historial de la shell). Proveedor de la demo: Groq (D-004).
+# Para Anthropic u OpenRouter, cambiar el nombre del secreto y la variable en el paso 3.
+read -rs KEY && printf '%s' "$KEY" | gcloud secrets create groq-api-key --data-file=- && unset KEY
 
 SA=$PNUM-compute@developer.gserviceaccount.com
-for s in signing-key-pem anthropic-api-key; do
+for s in signing-key-pem groq-api-key; do
   gcloud secrets add-iam-policy-binding $s \
     --member=serviceAccount:$SA --role=roles/secretmanager.secretAccessor
 done
@@ -44,7 +45,7 @@ min=max=1: la revocación vive en SQLite local (`/tmp`), y una sola instancia ga
 ```bash
 gcloud run deploy backend --source backend --allow-unauthenticated \
   --min-instances 1 --max-instances 1 \
-  --set-secrets SIGNING_KEY_PEM=signing-key-pem:latest,ANTHROPIC_API_KEY=anthropic-api-key:latest \
+  --set-secrets SIGNING_KEY_PEM=signing-key-pem:latest,GROQ_API_KEY=groq-api-key:latest \
   --set-env-vars ISSUER_URL=$BACKEND_URL,FRONTEND_ORIGIN=$FRONTEND_URL
 curl $BACKEND_URL/health   # {"ok":true}
 ```
