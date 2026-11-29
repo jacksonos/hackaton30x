@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" role="img" aria-labelledby="t d">
+  <title id="t">Historial sin fronteras</title>
+  <desc id="d">Constancia de historial de envíos firmada, con antigüedad de 14 meses, 100% de envíos puntuales y corredor PE a VE.</desc>
+  <style>
+    .sans { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+    .serif { font-family: Georgia, "Times New Roman", serif; }
+    .mono { font-family: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace; }
+  </style>
+
+  <rect width="1200" height="420" rx="16" fill="#151816"/>
+
+  <!-- texto -->
+  <text class="mono" x="72" y="96" font-size="15" fill="#8B948E">Hackatón belo · Plata sin fronteras</text>
+  <text class="sans" x="72" y="200" font-size="60" font-weight="500" fill="#F2F4F1" letter-spacing="-0.5">Historial sin fronteras</text>
+  <text class="sans" x="72" y="258" font-size="22" fill="#B4BCB6">Tus envíos de plata, convertidos en una constancia</text>
+  <text class="sans" x="72" y="290" font-size="22" fill="#B4BCB6">que un prestamista puede verificar.</text>
+  <line x1="72" y1="344" x2="560" y2="344" stroke="#FFFFFF" stroke-opacity=".1"/>
+  <text class="sans" x="72" y="374" font-size="15" fill="#8B948E">Datos simulados. Python · FastAPI · Next.js</text>
+
+  <!-- la constancia, como la ve el prestamista -->
+  <rect x="680" y="52" width="448" height="316" rx="10" fill="#F4F2EC"/>
+  <text class="sans" x="716" y="112" font-size="28" font-weight="700" fill="#151816">belo</text>
+  <text class="sans" x="1092" y="104" font-size="13" font-weight="600" fill="#151816" text-anchor="end">Constancia de historial de envíos</text>
+  <text class="mono" x="1092" y="126" font-size="12" fill="#5B625D" text-anchor="end">Folio HSF-4598-8DC9</text>
+  <line x1="716" y1="146" x2="1092" y2="146" stroke="#151816" stroke-width="1.5"/>
+
+  <g class="serif" font-size="18" fill="#151816">
+    <text x="716" y="194">Antigüedad en meses</text>
+    <text x="1092" y="194" font-weight="700" text-anchor="end">14 meses</text>
+    <text x="716" y="236">Envíos puntuales</text>
+    <text x="1092" y="236" font-weight="700" text-anchor="end">100%</text>
+    <text x="716" y="278">Corredor</text>
+    <text x="1092" y="278" font-weight="700" text-anchor="end">PE → VE</text>
+  </g>
+  <g stroke="#9AA09B" stroke-width="1.2" stroke-dasharray="1 4" stroke-linecap="round">
+    <line x1="868" y1="190" x2="978" y2="190"/>
+    <line x1="840" y1="232" x2="1032" y2="232"/>
+    <line x1="790" y1="274" x2="1010" y2="274"/>
+  </g>
+
+  <line x1="716" y1="308" x2="1092" y2="308" stroke="#151816" stroke-opacity=".15"/>
+  <circle cx="728" cy="336" r="10" fill="#2F9E6B"/>
+  <path d="M723 336.5 l3.6 3.6 l7 -7.6" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text class="sans" x="748" y="341" font-size="15" fill="#151816">Firma válida · Ed25519</text>
+</svg>
