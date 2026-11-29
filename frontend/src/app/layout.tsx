@@ -27,7 +27,10 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased`}
       >
-        {children}
+        <div className="fixed inset-x-0 top-0 z-10 bg-amber-100 py-1 text-center text-xs font-medium text-amber-900">
+          Datos simulados para demo
+        </div>
+        <div className="pt-8">{children}</div>
       </body>
     </html>
   );

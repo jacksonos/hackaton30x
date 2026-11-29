@@ -12,11 +12,9 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* Solo tema claro: los paneles de color de las vistas están pensados para fondo claro. */
+:root {
+  color-scheme: light;
 }
 
 body {

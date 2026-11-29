@@ -45,6 +45,11 @@ const COLORES: Record<Banner["color"], string> = {
   rojo: "bg-red-100 text-red-900 border-red-400",
 };
 
+const ETIQUETA_REQUERIDO: Record<string, string> = {
+  antiguedad_meses: "antigüedad en meses",
+  regularidad_pct: "envíos puntuales",
+};
+
 const fecha = (seg: number) => new Date(seg * 1000).toLocaleDateString("es-PE", { dateStyle: "long" });
 
 export default function Verificar() {
@@ -126,7 +131,7 @@ function Resultado({ r }: { r: ResultadoVerificacion }) {
             ) : pre.resultado === "no_preaprobado" ? (
               <p>No pre-aprobado con los hechos compartidos (simulado).</p>
             ) : (
-              <p>La persona no compartió: {pre.faltantes.join(", ")}.</p>
+              <p>La persona no compartió: {pre.faltantes.map((f) => ETIQUETA_REQUERIDO[f] ?? f).join(", ")}.</p>
             )}
           </section>
         </>
