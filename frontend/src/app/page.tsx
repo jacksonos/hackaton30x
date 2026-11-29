@@ -6,6 +6,14 @@ import { Tile } from "@/components/belo";
 import { listarPersonas } from "@/lib/api";
 import type { PersonaResumen } from "@/lib/tipos";
 
+// Íconos de la barra inferior (trazos SVG).
+const NAV: [string, string][] = [
+  ["Inicio", "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"],
+  ["Mi dinero", "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm3 6.5c0-1.4-1.3-2.5-3-2.5s-3 1-3 2.3c0 3 6 1.7 6 4.7 0 1.4-1.3 2.5-3 2.5s-3-1.1-3-2.5M12 5.5v13"],
+  ["Tarjetas", "M3 6h18v12H3zM3 10h18M7 15h4"],
+  ["Más", "M12 5v14M5 12h14"],
+];
+
 /** Réplica simulada del Home de la app: punto de entrada de la demo. */
 export default function Inicio() {
   const [persona, setPersona] = useState<PersonaResumen | null>(null);
@@ -68,11 +76,15 @@ export default function Inicio() {
       </div>
 
       <nav className="fixed inset-x-0 bottom-0 border-t border-borde bg-tarjeta" aria-hidden>
-        <div className="mx-auto grid max-w-md grid-cols-4 py-3 text-center text-xs text-tenue">
-          <span className="text-menta">⌂<br />Inicio</span>
-          <span>$<br />Mi dinero</span>
-          <span>▭<br />Tarjetas</span>
-          <span>＋<br />Más</span>
+        <div className="mx-auto grid max-w-md grid-cols-4 pt-3 pb-4 text-sm text-tenue">
+          {NAV.map(([texto, d], i) => (
+            <span key={texto} className={`flex flex-col items-center gap-1 ${i === 0 ? "text-menta" : ""}`}>
+              <svg viewBox="0 0 24 24" className="size-[26px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                <path d={d} />
+              </svg>
+              {texto}
+            </span>
+          ))}
         </div>
       </nav>
     </main>
