@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
+import { BarraAccion, BotonLink, Chip, Encabezado, Fila, ICONO_HECHO, Pantalla, Tarjeta } from "@/components/belo";
 import { obtenerHechos, pedirCoach } from "@/lib/api";
 import { formatearHecho } from "@/lib/formato";
 import type { CoachOut, Hecho } from "@/lib/tipos";
@@ -19,54 +20,58 @@ function Historial() {
     pedirCoach(persona).then(setCoach).catch(() => setCoach("error"));
   }, [persona]);
 
-  if (!persona) return <p>Elige una persona desde el <Link className="underline" href="/">inicio</Link>.</p>;
-  if (error) return <p className="text-red-700">No pudimos cargar tu historial: {error}</p>;
-  if (!hechos) return <p>Cargando tu historial…</p>;
+  if (!persona) return <p>Entra desde el <Link className="text-menta underline" href="/">inicio</Link>.</p>;
+  const q = `?persona=${encodeURIComponent(persona)}`;
 
   return (
     <>
-      <h1 className="text-2xl font-semibold">Mi historial</h1>
-      <ul className="grid gap-2">
-        {hechos.map((h) => (
-          <li key={h.id} className="flex items-center justify-between rounded border border-gray-300 p-3">
-            <span>{formatearHecho(h)}</span>
-            {h.sensible && (
-              <span className="ml-2 shrink-0 rounded bg-gray-200 px-2 py-0.5 text-xs">privado</span>
-            )}
-          </li>
-        ))}
-      </ul>
+      <Encabezado titulo="Mi historial" volver={`/intro${q}`} />
+      {error && <p className="text-red-400">No pudimos cargar tu historial: {error}</p>}
+      {!hechos && !error && <p className="text-tenue">Cargando tu historial…</p>}
 
-      <section className="rounded bg-blue-50 p-3">
-        <h2 className="font-medium">Qué fortalece tu historial</h2>
-        {coach === null && <p className="text-sm text-gray-600">Preparando explicación…</p>}
-        {coach === "error" && <p className="text-sm text-gray-600">No pudimos generar la explicación ahora.</p>}
-        {coach && coach !== "error" && (
-          <>
-            <p>{coach.texto}</p>
-            {process.env.NODE_ENV === "development" && coach.fuente === "fallback" && (
-              <p className="mt-1 text-xs text-gray-500">(plantilla, sin IA)</p>
-            )}
-          </>
-        )}
-      </section>
+      {hechos && (
+        <>
+          <p className="aparecer mb-2 text-xs font-medium uppercase tracking-[0.25em] text-tenue">Lo que dicen tus envíos</p>
+          <Tarjeta className="divide-y divide-borde py-1">
+            {hechos.map((h) => (
+              <Fila
+                key={h.id}
+                icono={ICONO_HECHO[h.id] ?? "•"}
+                titulo={formatearHecho(h)}
+                extra={h.sensible && <Chip>🔒 Privado</Chip>}
+              />
+            ))}
+          </Tarjeta>
 
-      <Link
-        href={`/compartir?persona=${encodeURIComponent(persona)}`}
-        className="block rounded bg-blue-700 p-3 text-center font-medium text-white"
-      >
-        Compartir mi historial
-      </Link>
+          <Tarjeta className="mt-4 border-menta/40 bg-gradient-to-br from-menta-oscuro to-tarjeta">
+            <h2 className="flex items-center gap-2 font-semibold text-menta">✨ Qué fortalece tu historial</h2>
+            {coach === null && <p className="mt-2 animate-pulse text-tenue">Preparando explicación…</p>}
+            {coach === "error" && <p className="mt-2 text-tenue">No pudimos generar la explicación ahora.</p>}
+            {coach && coach !== "error" && (
+              <>
+                <p className="mt-2 leading-relaxed">{coach.texto}</p>
+                {process.env.NODE_ENV === "development" && coach.fuente === "fallback" && (
+                  <p className="mt-1 text-xs text-tenue">(plantilla, sin IA)</p>
+                )}
+              </>
+            )}
+          </Tarjeta>
+
+          <BarraAccion>
+            <BotonLink href={`/compartir${q}`}>Compartir mi historial</BotonLink>
+          </BarraAccion>
+        </>
+      )}
     </>
   );
 }
 
 export default function Page() {
   return (
-    <main className="mx-auto max-w-md space-y-4 p-4">
-      <Suspense fallback={<p>Cargando…</p>}>
+    <Pantalla conBarra>
+      <Suspense fallback={<p className="text-tenue">Cargando…</p>}>
         <Historial />
       </Suspense>
-    </main>
+    </Pantalla>
   );
 }

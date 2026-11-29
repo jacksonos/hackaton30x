@@ -44,12 +44,14 @@ Vistas (frontend):
 
 | Ruta | Qué | Task |
 |---|---|---|
-| `/` | Selector de persona | 9 |
+| `/` | Home simulado de la app (persona = primera de `GET /personas`); tarjeta y atajo «Mi historial» | UI belo |
+| `/atajos?persona=` | Hoja de atajos simulada; «Mi historial» en «Cruzar fronteras» | UI belo |
+| `/intro?persona=` | Presentación de la función (estilo «Request your card») | UI belo |
 | `/historial?persona=` | Hechos + coach | 9 |
 | `/compartir?persona=` | Selección, vista previa, emisión, QR, revocar | 9 |
 | `/verificar#<jws>` | Vista del prestamista: verifica firma en el navegador, estado y pre-aprobación simulada | 5, 6 |
 
-Backend: `app/{main,modelos,personas,hechos,constancias,ia}.py`; datos en `data/personas/`; tests con `pytest` (clave de firma efímera en `tests/conftest.py`). Frontend: lógica pura en `src/lib/` (`verificar`, `preaprobacion`, `formato`, `api`, `tipos`), probada con `vitest`.
+Backend: `app/{main,modelos,personas,hechos,constancias,ia}.py`; datos en `data/personas/`; tests con `pytest` (clave de firma efímera en `tests/conftest.py`). Frontend: piezas visuales estilo belo en `src/components/belo.tsx`; lógica pura en `src/lib/` (`verificar`, `preaprobacion`, `formato`, `api`, `tipos`), probada con `vitest`.
 
 ## Desvíos respecto del diseño
 
@@ -62,3 +64,4 @@ _Formato: `- AAAA-MM-DD · qué cambió · por qué · PR #n`_
 - 2026-11-28 · Frontend solo en tema claro · los paneles de color no eran legibles en modo oscuro · ídem
 - 2026-11-28 · Datos de Rosa: el ingreso mensual cae el día 20 (el de sep-2025 el mismo día del primer envío) · evita saldo negativo · ídem
 - 2026-11-28 · IA: timeout 8 s sin reintentos; texto libre cortado a 500 caracteres · demo no debe colgarse · ídem
+- 2026-11-29 · Vistas de la persona con el lenguaje visual de la app de belo (oscuro, acento menta) y entrada desde un Home y una hoja de atajos simulados; se quita el selector de persona · la función se presenta como integrable en la app; reemplaza «solo tema claro» (el prestamista sigue en claro) · rama `feat/belo-ui`
