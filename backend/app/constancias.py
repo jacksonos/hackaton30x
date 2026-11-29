@@ -6,7 +6,7 @@ from typing import Literal
 import jwt
 from cryptography.hazmat.primitives import serialization
 
-from app.modelos import EmitirOut, Hecho, Persona
+from app.modelos import ConstanciaResumen, EmitirOut, Hecho, Persona
 
 KID = "belo-demo-1"
 TIPO = "historial-sin-fronteras/v1"
@@ -27,8 +27,9 @@ def _db() -> sqlite3.Connection:
     con = sqlite3.connect(os.environ.get("DB_PATH", "/tmp/constancias.db"))
     con.execute(
         "CREATE TABLE IF NOT EXISTS constancias("
-        "jti TEXT PRIMARY KEY, sub TEXT, exp INTEGER, revocada INTEGER DEFAULT 0)"
+        "jti TEXT PRIMARY KEY, sub TEXT, exp INTEGER, revocada INTEGER DEFAULT 0, iat INTEGER, hechos TEXT)"
     )
+    con.execute("CREATE TABLE IF NOT EXISTS verificaciones(jti TEXT, ts INTEGER)")
     return con
 
 
@@ -57,7 +58,10 @@ def emitir(persona: Persona, hechos: list[Hecho], ids: list[str], ahora: int) ->
     }
     jws = jwt.encode(payload, _CLAVE, algorithm="EdDSA", headers={"kid": KID})
     with _db() as con:
-        con.execute("INSERT INTO constancias(jti, sub, exp) VALUES (?, ?, ?)", (jti, sub, exp))
+        con.execute(
+            "INSERT INTO constancias(jti, sub, exp, iat, hechos) VALUES (?, ?, ?, ?, ?)",
+            (jti, sub, exp, ahora, ",".join(h.id for h in elegidos)),
+        )
     return EmitirOut(jws=jws, jti=jti, exp=exp)
 
 
@@ -70,6 +74,30 @@ def estado(jti: str, ahora: int) -> Literal["vigente", "vencida", "revocada"] | 
     if revocada:
         return "revocada"
     return "vencida" if ahora >= exp else "vigente"
+
+
+def registrar_verificacion(jti: str, ahora: int) -> None:
+    """Cada consulta de estado la hace quien verifica: la persona ve cuántas veces y cuándo."""
+    with _db() as con:
+        con.execute("INSERT INTO verificaciones(jti, ts) VALUES (?, ?)", (jti, ahora))
+
+
+def listar(persona_id: str, ahora: int) -> list[ConstanciaResumen]:
+    with _db() as con:
+        filas = con.execute(
+            "SELECT c.jti, c.iat, c.exp, c.revocada, c.hechos, COUNT(v.ts), MAX(v.ts) "
+            "FROM constancias c LEFT JOIN verificaciones v ON v.jti = c.jti "
+            "WHERE c.sub = ? GROUP BY c.jti ORDER BY c.iat DESC",
+            (f"persona-demo-{persona_id}",),
+        ).fetchall()
+    return [
+        ConstanciaResumen(
+            jti=jti, iat=iat or 0, exp=exp,
+            estado="revocada" if rev else ("vencida" if ahora >= exp else "vigente"),
+            hechos=hechos.split(",") if hechos else [], verificaciones=n, ultima_verificacion=ultima,
+        )
+        for jti, iat, exp, rev, hechos, n, ultima in filas
+    ]
 
 
 def revocar(jti: str) -> bool:

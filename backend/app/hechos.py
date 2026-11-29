@@ -41,3 +41,23 @@ def calcular_hechos(persona: Persona, hoy: date) -> list[Hecho]:
         hechos.append(Hecho(id="monto_promedio_envio_usd", etiqueta="Envío promedio", valor=round(promedio), sensible=True))
     hechos.append(Hecho(id="saldo_promedio_usd", etiqueta="Saldo promedio", valor=round(statistics.mean(t.saldo_usd for t in trans)), sensible=True))
     return hechos
+
+
+def actividad_mensual(persona: Persona) -> list[dict]:
+    """Envíos por mes y si hubo ingreso, desde el primer movimiento: para la línea de tiempo."""
+    trans = sorted(persona.transacciones, key=lambda t: t.fecha)
+    if not trans:
+        return []
+    meses: dict[str, dict] = {}
+    a, m = trans[0].fecha.year, trans[0].fecha.month
+    fin = (trans[-1].fecha.year, trans[-1].fecha.month)
+    while (a, m) <= fin:
+        meses[f"{a}-{m:02d}"] = {"mes": f"{a}-{m:02d}", "envios": 0, "ingreso": False}
+        a, m = (a + 1, 1) if m == 12 else (a, m + 1)
+    for t in trans:
+        d = meses[t.fecha.strftime("%Y-%m")]
+        if t.tipo == "envio":
+            d["envios"] += 1
+        else:
+            d["ingreso"] = True
+    return list(meses.values())

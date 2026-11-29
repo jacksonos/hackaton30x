@@ -5,10 +5,13 @@ from datetime import date
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.constancias import emitir, estado, jwks, revocar
-from app.hechos import calcular_hechos
-from app.ia import coach, seleccionar
-from app.modelos import CoachOut, EmitirIn, EmitirOut, EstadoOut, SeleccionIn, SeleccionOut
+from app.constancias import emitir, estado, jwks, listar, registrar_verificacion, revocar
+from app.hechos import actividad_mensual, calcular_hechos
+from app.ia import coach, privacidad, seleccionar
+from app.modelos import (
+    ActividadMes, CoachOut, ConstanciaResumen, EmitirIn, EmitirOut, EstadoOut,
+    PrivacidadIn, PrivacidadOut, SeleccionIn, SeleccionOut,
+)
 from app.personas import cargar_persona, listar_personas
 
 app = FastAPI(title="belo simulado — Historial sin fronteras")
@@ -56,6 +59,28 @@ def seleccion_persona(persona_id: str, body: SeleccionIn) -> SeleccionOut:
     return seleccionar(body.texto, _hechos_de(persona_id))
 
 
+@app.post("/personas/{persona_id}/privacidad")
+def privacidad_persona(persona_id: str, body: PrivacidadIn) -> PrivacidadOut:
+    hechos = _hechos_de(persona_id)
+    ids = set(body.ids)
+    return privacidad([h for h in hechos if h.id in ids], [h for h in hechos if h.id not in ids])
+
+
+@app.get("/personas/{persona_id}/actividad")
+def actividad_persona(persona_id: str) -> list[ActividadMes]:
+    persona = cargar_persona(persona_id)
+    if persona is None:
+        raise HTTPException(status_code=404, detail="Persona no encontrada")
+    return actividad_mensual(persona)
+
+
+@app.get("/personas/{persona_id}/constancias")
+def constancias_persona(persona_id: str) -> list[ConstanciaResumen]:
+    if cargar_persona(persona_id) is None:
+        raise HTTPException(status_code=404, detail="Persona no encontrada")
+    return listar(persona_id, int(time.time()))
+
+
 @app.post("/constancias")
 def emitir_constancia(body: EmitirIn) -> EmitirOut:
     persona = cargar_persona(body.persona_id)
@@ -76,9 +101,11 @@ def revocar_constancia(jti: str) -> EstadoOut:
 
 @app.get("/constancias/{jti}/estado")
 def estado_constancia(jti: str) -> EstadoOut:
-    e = estado(jti, int(time.time()))
+    ahora = int(time.time())
+    e = estado(jti, ahora)
     if e is None:
         raise HTTPException(status_code=404, detail="Constancia no encontrada")
+    registrar_verificacion(jti, ahora)
     return EstadoOut(estado=e)
 
 

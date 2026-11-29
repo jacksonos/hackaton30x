@@ -9,7 +9,7 @@ from types import SimpleNamespace
 import anthropic
 import httpx
 
-from app.modelos import CoachOut, Hecho, SeleccionOut
+from app.modelos import CoachOut, Hecho, PrivacidadOut, SeleccionOut
 
 log = logging.getLogger(__name__)
 
@@ -188,3 +188,58 @@ def coach(hechos: list[Hecho], cliente=None) -> CoachOut:
     except Exception:
         log.warning("IA del coach no disponible; uso fallback", exc_info=True)
         return _fallback_coach(hechos)
+
+
+SISTEMA_PRIVACIDAD = (
+    "Eres un asesor de privacidad. La persona va a compartir los hechos indicados con una entidad financiera. "
+    "En máximo 3 frases cortas, tuteando y en español simple, dile qué podrá saber o deducir la entidad sobre ella "
+    "(incluye deducciones indirectas: país de destino, posible nacionalidad, vínculos familiares, nivel de ingresos) "
+    "y qué queda privado. Si algo revela más de lo necesario, sugiere que puede desmarcarlo: solo puede "
+    "marcar o desmarcar datos, no redondearlos ni cambiarlos. "
+    "No juzgues a la persona, no hables de aprobación ni de crédito y no la animes a compartir más. Datos simulados."
+)
+
+# Fallback determinista: qué revela cada hecho.
+REVELA = {
+    "corredor": "a qué país envías dinero (y, por ende, dónde podría estar tu familia)",
+    "monto_promedio_envio_usd": "cuánto dinero envías",
+    "saldo_promedio_usd": "cuánto dinero sueles tener",
+    "meses_con_ingresos": "con qué regularidad recibes ingresos",
+    "frecuencia_envio_dias": "cada cuánto envías dinero",
+}
+
+
+def _fallback_privacidad(elegidos: list[Hecho]) -> PrivacidadOut:
+    revela = [REVELA[h.id] for h in elegidos if h.id in REVELA]
+    if not revela:
+        texto = "Lo que elegiste solo muestra tu antigüedad y constancia: no revela montos ni destinos."
+    else:
+        texto = ("Con lo que elegiste, la entidad sabrá " + "; ".join(revela)
+                 + ". Si prefieres no revelarlo, desmarca ese dato.")
+    return PrivacidadOut(texto=texto, fuente="fallback")
+
+
+def privacidad(elegidos: list[Hecho], no_elegidos: list[Hecho], cliente=None) -> PrivacidadOut:
+    c = _cliente(cliente)
+    if c is None or not elegidos:
+        return _fallback_privacidad(elegidos)
+    # Los montos sensibles no viajan a la IA: basta saber que se comparten.
+    comparte = "\n".join(
+        f"- {h.etiqueta}: " + ("(monto, valor omitido)" if h.sensible else f"{h.valor}{UNIDADES.get(h.id, '')}")
+        for h in elegidos
+    )
+    privado = ", ".join(h.etiqueta for h in no_elegidos) or "nada"
+    try:
+        resp = c.messages.create(
+            model=_modelo(),
+            max_tokens=300,
+            system=SISTEMA_PRIVACIDAD,
+            messages=[{"role": "user", "content": f"Comparte:\n{comparte}\n\nNo comparte: {privado}"}],
+        )
+        texto = "".join(b.text for b in resp.content if b.type == "text").strip()
+        if not texto or PROHIBIDO_COACH.search(texto):
+            return _fallback_privacidad(elegidos)
+        return PrivacidadOut(texto=texto, fuente="ia")
+    except Exception:
+        log.warning("IA de privacidad no disponible; uso fallback", exc_info=True)
+        return _fallback_privacidad(elegidos)
